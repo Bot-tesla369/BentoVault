@@ -1,9 +1,9 @@
 {
   "id": "bentovault",
   "name": "BentoVault",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minAppVersion": "1.4.0",
-  "description": "Customize colors, palettes, AMOLED mode, typography, borders and bento cards, with live preview and JSON presets. Spanish interface.",
+  "description": "Customize Obsidian with palettes, bento cards, integrated Advanced Tables editing and Codeblock Customizer. Spanish main interface.",
   "author": "Daniel, con Claude y ChatGPT",
   "isDesktopOnly": false
 }

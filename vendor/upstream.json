@@ -1,0 +1,18 @@
+[
+  {
+    "name": "advanced-tables",
+    "id": "table-editor-obsidian",
+    "repository": "tgrosinger/advanced-tables-obsidian",
+    "commit": "1a222399690f1d014d4bc95bf9ccf162ee5d7c75",
+    "version": "0.23.2",
+    "bundleSha256": "fbbbfb8c70f57d5c7fc8535c8b01c896389b54ebedab636cf6f6acf1554f471c"
+  },
+  {
+    "name": "codeblock-customizer",
+    "id": "codeblock-customizer",
+    "repository": "mugiwara85/CodeblockCustomizer",
+    "commit": "f355c89a37c4068410880a0677ca30300e493cb5",
+    "version": "1.4.7",
+    "bundleSha256": "e60ffe46ed6b79182d03bc94e5e9c2cfdd7c083bc5ab7bbc9634c6ab52d9ef11"
+  }
+]

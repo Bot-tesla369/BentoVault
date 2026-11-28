@@ -1,0 +1,54 @@
+@mixin Typography($type) {
+  // Add typography styles here based on $type if needed
+}
+
+@mixin RippleSurface {
+  // Ripple surface styles
+}
+
+@mixin RippleRadiusBounded {
+  // Ripple radius styles
+}
+
+@mixin ButtonBase($height) {
+  position: relative;
+  display: inline-flex;
+  height: $height;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  vertical-align: middle;
+
+  @media (hover: hover) {
+    &:hover {
+      cursor: var(--cursor);
+    }
+  }
+
+  &:disabled {
+    color: var(--text-muted);
+    cursor: default;
+    pointer-events: none;
+  }
+}
+
+@mixin separator-dashed {
+  height: 1px;
+  border-bottom: 1px dashed var(--text-muted);
+}
+
+@mixin separator-doubleline {
+  height: 3px;
+  box-sizing: border-box;
+  border-top: 1px solid var(--text-muted);
+  border-bottom: 1px solid var(--text-muted);
+}
+
+@mixin separator-zigzag {
+  height: 6px;
+  background-color: var(--text-muted, #888);
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 5 L4 1 L8 5' fill='none' stroke='black' stroke-width='1'/%3E%3C/svg%3E");
+  mask-position: center;
+  mask-repeat: repeat-x;
+}

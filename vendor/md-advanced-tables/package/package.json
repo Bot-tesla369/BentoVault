@@ -1,0 +1,73 @@
+{
+  "name": "@tgrosinger/md-advanced-tables",
+  "version": "3.11.0",
+  "description": "A text editor independent library for advanced manipulation, formatting, and spreadsheets in markdown tables.",
+  "keywords": [
+    "markdown",
+    "table",
+    "text",
+    "editor",
+    "format",
+    "formatter",
+    "spreadsheet",
+    "org-mode"
+  ],
+  "files": [
+    "lib/**/*"
+  ],
+  "main": "lib/index.js",
+  "types": "lib/index.d.ts",
+  "scripts": {
+    "eslint": "eslint src --ext .ts --fix",
+    "test": "mocha -r ts-node/register 'test/*.ts'",
+    "build": "tsc",
+    "repl": "ts-node"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tgrosinger/md-advanced-tables.git"
+  },
+  "author": {
+    "name": "Tony Grosinger",
+    "email": "tony@grosinger.net",
+    "url": "https://github.com/tgrosinger"
+  },
+  "contributors": [
+    {
+      "name": "Susisu",
+      "email": "susisu2413@yahoo.co.jp",
+      "url": "https://github.com/susisu"
+    }
+  ],
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/tgrosinger/md-advanced-tables/issues"
+  },
+  "homepage": "https://github.com/tgrosinger/md-advanced-tables#readme",
+  "devDependencies": {
+    "@types/chai": "4.2.14",
+    "@types/expect": "24.3.0",
+    "@types/lodash": "4.14.202",
+    "@types/mocha": "10.0.6",
+    "@typescript-eslint/eslint-plugin": "6.19.1",
+    "@typescript-eslint/parser": "6.19.1",
+    "chai": "4.2.0",
+    "esdoc-importpath-plugin": "^1.0.2",
+    "eslint": "8.56.0",
+    "eslint-plugin-chai-friendly": "0.6.0",
+    "eslint-plugin-import": "2.29.1",
+    "eslint-plugin-jsdoc": "48.0.4",
+    "eslint-plugin-prefer-arrow": "1.2.2",
+    "eslint-plugin-simple-import-sort": "5.0.3",
+    "mocha": "10.2.0",
+    "ts-node": "10.9.2",
+    "tslib": "2.6.2",
+    "typescript": "5.3.3"
+  },
+  "dependencies": {
+    "decimal.js": "10.4.3",
+    "ebnf": "1.9.1",
+    "lodash": "4.17.21",
+    "meaw": "5.0.0"
+  }
+}

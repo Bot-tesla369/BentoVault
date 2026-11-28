@@ -1,0 +1,13 @@
+{
+  "name": "bentovault",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Personalización de Obsidian con edición de tablas y bloques de código integrados",
+  "license": "GPL-3.0-only",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check main.js"
+  },
+  "engines": { "node": ">=18" }
+}

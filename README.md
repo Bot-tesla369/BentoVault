@@ -42,11 +42,51 @@ Los campos de fuente vacíos respetan las fuentes que tengas configuradas en Apa
 Copia `main.js`, `manifest.json` y `styles.css` en `<tu vault>/<carpeta de configuración>/plugins/bentovault/` y activa el plugin.
 
 ## Archivos
-`manifest.json`, `main.js` (JS plano, sin compilación), `styles.css` y `versions.json`.
+`manifest.json`, `main.js` y `styles.css` (distribuibles generados), `versions.json`, `src/`, `scripts/`, `tests/`, `vendor/` y `licenses/`.
 
 ## Autoría
 - **Autor:** Daniel
 - **Coautores:** Claude (Anthropic) y ChatGPT (OpenAI)
 
 ## Licencia
-[MIT](LICENSE)
+[GPL-3.0-only para la distribución integrada](LICENSE); avisos MIT originales en `licenses/`.
+
+## 🛠️ Tablas y código integrados · 1.1.0
+
+BentoVault incluye ahora **Advanced Tables 0.23.2** y **Codeblock Customizer 1.4.7 completos** dentro de un solo plugin, además de sus opciones de aspecto propias:
+
+- **Tablas:** navegación con Tab/Enter, formato, inserción y eliminación de filas/columnas, alineación, ordenación, transposición, fórmulas y exportación CSV de una tabla desde la barra de herramientas. Esto no convierte BentoVault en un editor de archivos CSV.
+- **Código:** panel completo de Codeblock Customizer con temas, encabezados, nombres/iconos de lenguaje, números de línea, resaltados, plegado, pestañas/grupos, prompts, personalización por lenguaje y compatibilidades originales, tanto en edición como en lectura según cada función.
+- **Aspecto de tablas:** colores del encabezado, texto, filas alternas y bordes, además del espaciado de celdas. Se aplica en lectura y tablas renderizadas de Vista previa en vivo; el Markdown de modo fuente conserva su representación textual.
+
+Abre **Ajustes → BentoVault → 🛠️ Tablas y código integrados**. Cada módulo tiene un interruptor y una sección desplegable de ajustes completos. Los paneles originales mantienen su idioma; el panel principal está en español. Los comandos aparecen bajo BentoVault, con los prefijos internos `tables-` y `code-`. Las compatibilidades con otros plugins conservan sus requisitos: por ejemplo, ejecutar código sigue necesitando Execute Code.
+
+### Migrar desde los dos plugins independientes
+
+1. Conserva una copia de seguridad y desactiva Advanced Tables y Codeblock Customizer independientes.
+2. Actualiza los tres archivos distribuibles de BentoVault y vuelve a cargarlo o reinicia Obsidian.
+3. Al primer arranque, cada módulo lee su `data.json` anterior si todavía no existe una configuración integrada. Los archivos originales se conservan.
+4. También se copian, sin sobrescribir destinos existentes, los plegados/pestañas persistentes, `customPrismLanguages.json` y la carpeta `customSVG/` de Codeblock Customizer.
+5. Comprueba tu configuración en las dos secciones de BentoVault. Puedes mantener las carpetas originales como respaldo; ya no deben estar activas simultáneamente.
+
+Si un plugin independiente sigue activo, BentoVault omite ese módulo y muestra el conflicto en sus ajustes, evitando registrar dos veces las mismas funciones. Tras desactivar el independiente, apaga y enciende el módulo correspondiente en BentoVault.
+
+Los ajustes integrados se guardan como `advanced-tables.settings.json` y `codeblock-customizer.settings.json` dentro de la carpeta del plugin. Los presets visuales de BentoVault conservan el aspecto de las tablas, pero los temas/ajustes completos de los módulos se administran en sus propios paneles y no se exportan en el JSON de esos presets. Los interruptores de módulos se conservan al cargar un preset o restablecer el aspecto. Las actualizaciones de los componentes integrados se distribuyen con BentoVault.
+
+### Desarrollo y comprobación
+
+El código editable propio está en `src/`; `main.js` y `styles.css` se generan con:
+
+```bash
+npm run build
+npm test
+npm run check
+```
+
+El generador y las pruebas unitarias usan únicamente Node.js, sin dependencias npm. Las fuentes, bundles originales y versiones fijadas están en `vendor/`; las atribuciones y cambios de integración se detallan en [THIRD_PARTY.md](THIRD_PARTY.md).
+
+La prueba `tests/obsidian-smoke.js` se ejecuta dentro de Obsidian sobre una bóveda aislada llamada exactamente `obsidian-integration-test`, con `Prueba.md`. Verifica comandos, formato de tabla, bloques Python/SQL, los dos paneles completos y la desactivación/reactivación. Modifica únicamente esa nota de prueba. No es una batería exhaustiva de todas las funciones heredadas.
+
+### Licencias de la versión integrada
+
+La distribución integrada es **GPL-3.0-only**, por la incorporación de Advanced Tables. El núcleo original de BentoVault y Codeblock Customizer conservan sus avisos MIT en `licenses/`. Véanse [LICENSE](LICENSE) y [THIRD_PARTY.md](THIRD_PARTY.md).

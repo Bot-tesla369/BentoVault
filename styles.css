@@ -3730,3 +3730,158 @@ body.bentovault-on:is(.theme-dark, .theme-light) .markdown-rendered blockquote {
   color: var(--blockquote-color);
   background-color: var(--blockquote-background-color);
 }
+
+/* 🪟 Cristal: fondo interno desenfocado, sin reducir la opacidad del texto.
+   No usa opacity sobre la ventana ni promete transparencia nativa en Linux. */
+body.bentovault-on.bv-glass > [data-bv-glass-background] {
+  position: fixed;
+  inset: -80px;
+  z-index: 0;
+  pointer-events: none;
+  background-image: linear-gradient(130deg, #155e75 0% 25%, #31205b 25% 50%, #75233e 50% 75%, #154b40 75% 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--bv-glass-blur));
+}
+body.bentovault-on.bv-glass .app-container {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+}
+body.bentovault-on.bv-glass :is(.workspace, .horizontal-main-container, .workspace-split, .workspace-tabs, .workspace-tab-container) {
+  background: transparent !important;
+}
+body.bentovault-on.bv-glass .workspace-leaf {
+  background: var(--bv-glass-primary) !important;
+}
+body.bentovault-on.bv-glass .workspace-leaf-content {
+  --background-primary: transparent !important;
+  --background-primary-alt: transparent !important;
+  background: transparent !important;
+}
+body.bentovault-on.bv-glass .workspace-leaf-content :is(.view-content, .markdown-source-view, .markdown-preview-view, .cm-editor, .cm-scroller, .graph-view, .empty-state) {
+  background: transparent !important;
+}
+body.bentovault-on.bv-glass :is(.workspace-split.mod-left-split, .workspace-split.mod-right-split) {
+  --background-secondary: transparent !important;
+  --background-secondary-alt: transparent !important;
+  background: transparent !important;
+}
+body.bentovault-on.bv-glass :is(.workspace-ribbon, .workspace-tab-header-container, .mod-sidedock .workspace-tab-header-container, .titlebar, .status-bar) {
+  --background-secondary: transparent !important;
+  --background-secondary-alt: transparent !important;
+  background: var(--bv-glass-sidebar) !important;
+}
+body.bentovault-on.bv-glass .view-header {
+  background: var(--bv-glass-secondary) !important;
+}
+/* Mantiene legibles menús, ajustes y campos independientemente del porcentaje. */
+body.bentovault-on.bv-glass :is(.modal, .menu, .suggestion-container) {
+  background: var(--background-primary) !important;
+}
+
+/* Un contorno por grupo: pestañas y contenido forman la misma tarjeta.
+   Los manejadores conservan tamaño y eventos para redimensionar los paneles. */
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) {
+  --tab-outline-width: 0px;
+  --tab-outline-color: transparent;
+  margin: 4px;
+  width: auto;
+  height: auto;
+  align-self: stretch;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--bv-panel-radius) !important;
+  background: var(--background-primary) !important;
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container {
+  margin: 0;
+  border: 0 !important;
+  border-radius: max(0px, calc(var(--bv-panel-radius) - 1px)) max(0px, calc(var(--bv-panel-radius) - 1px)) 0 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) > .workspace-tab-container {
+  border-radius: 0 0 max(0px, calc(var(--bv-panel-radius) - 1px)) max(0px, calc(var(--bv-panel-radius) - 1px)) !important;
+  background: transparent !important;
+  overflow: hidden;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-leaf {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.bentovault-on.bv-glass.bv-rounded-panels .workspace-tabs:not(.mod-stacked) {
+  background: var(--bv-glass-primary) !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-ribbon {
+  margin: 4px 0 4px 4px;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: var(--bv-panel-radius) !important;
+  box-shadow: none !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-ribbon::before {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body.bentovault-on.bv-rounded-panels :is(.workspace-tab-header, .workspace-tab-header-inner, button, .clickable-icon, .nav-action-button, .empty-state-action) {
+  border-radius: var(--radius-m) !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner {
+  margin-bottom: 4px;
+  padding-bottom: 0;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  padding: 2px 3px;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active {
+  background: var(--background-modifier-hover) !important;
+  box-shadow: inset 0 0 0 1px var(--background-modifier-border-hover) !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header:not(.is-active):hover {
+  background: var(--background-modifier-hover) !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+/* Elimina prolongaciones y separadores pintados por el tema base. */
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header::before,
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header::after,
+body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner::after {
+  display: none;
+}
+body.bentovault-on.bv-rounded-panels .workspace-leaf-resize-handle {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.bentovault-on.bv-rounded-panels .workspace-leaf-resize-handle:is(:hover, .is-active) {
+  background: var(--background-modifier-border-focus) !important;
+  border-radius: 3px;
+}
+body.bentovault-on.bv-glass .workspace-sidedock-vault-profile {
+  margin: 0 4px 4px;
+  background: var(--bv-glass-sidebar) !important;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+}
+body.bentovault-on.bv-glass .titlebar-button-container,
+body.bentovault-on.bv-glass.is-hidden-frameless .titlebar,
+body.bentovault-on.bv-glass :is(.graph-controls, .graph-controls .graph-control-section, .sidebar-toggle-button) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+@media print {
+  [data-bv-glass-background] { display: none !important; }
+  body.bentovault-on.bv-glass .workspace-leaf { background: white !important; }
+}

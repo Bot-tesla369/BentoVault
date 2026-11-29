@@ -29,6 +29,21 @@ Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en e
   `[!bento]` reparte las columnas automáticamente; `[!bento|2]`, `[!bento|3]` y `[!bento|4]` fijan su número.
 - **Presets:** puedes guardarlos, cargarlos, sobrescribirlos y eliminarlos. Al exportar, el JSON se guarda en `presets/` y se copia al portapapeles. Para importar, elige un archivo o pega el JSON. Hay un botón para restablecerlo todo, que conserva los presets.
 
+## 🪟 Cristal y paneles redondeados
+
+En el panel rápido y en **Ajustes → BentoVault → Cristal y paneles redondeados**:
+
+- **Modo cristal (fondo interno):** desactivado inicialmente. Al activarlo se muestran fondos translúcidos con **72 % de transparencia y 72 % de desenfoque**. Funciona también con AMOLED.
+- **Transparencia, 0–100 %:** 0 deja los paneles opacos; 100 elimina su relleno. El texto, los botones y los menús conservan su legibilidad.
+- **Desenfoque, 0–100:** regula el fondo interno entre 0 y 40 px; no desenfoca el texto. El porcentaje es una escala del plugin, no una medida física del compositor.
+- **Imagen de fondo local:** permite elegir PNG, JPEG o WebP de hasta 3 MiB. Sin imagen se muestra un fondo geométrico de colores para apreciar el efecto desde la primera activación.
+- **Paneles redondeados:** activados inicialmente, con radio de 16 px, ajustable entre 0 y 40 px. Cada grupo reúne la barra de pestañas y su contenido en una tarjeta con un único contorno. Las pestañas activas tienen un relleno sutil; las líneas de los divisores solo aparecen al interactuar y conservan el redimensionado. Los botones usan el «Radio de bordes» existente.
+- Comando **BentoVault: Alternar modo cristal**, al que puedes asignar un atajo.
+
+**Alcance en Linux:** es un efecto de cristal sobre una imagen dentro de Obsidian. No muestra el escritorio ni las aplicaciones detrás de la ventana. [Obsidian no admite oficialmente ventanas translúcidas en Linux](https://obsidian.md/help/settings), y [el desenfoque CSS de Electron solo puede actuar dentro de la ventana](https://www.electronjs.org/docs/latest/tutorial/custom-window-styles). En KDE existen alternativas externas como [Better Blur](https://github.com/taj-ny/kwin-effects-forceblur) junto con opacidad de ventana, que también atenúa texto y controles. No equivale al desenfoque interno regulable de este plugin. BentoVault no modifica reglas ni efectos de KDE, el lanzador o el ejecutable de Obsidian.
+
+La imagen se guarda en el `data.json` local del plugin, sin subirse a Internet; si sincronizas tu configuración, ese archivo puede sincronizarse también. Los presets incluyen los porcentajes y la forma de los paneles, pero excluyen la imagen. Cargar un preset o restablecer el aspecto conserva la imagen local; «Fondo inicial» la elimina. Al apagar estilos o descargar el plugin se retiran las clases y el fondo de todas las ventanas registradas. Los ajustes visuales anteriores se conservan al actualizar.
+
 ## Cómo funciona
 El plugin escribe variables CSS de Obsidian (`--background-primary`, `--interactive-accent`, `--accent-h/s/l`, `--h1-color`…) sobre `<body>`, con prioridad `!important` para imponerse al tema activo y al color de acento de Apariencia. Las reglas fijas para los títulos, los enlaces, las etiquetas y el código están en `styles.css`, porque temas como Blackbird los colorean sin usar variables. Al desactivar el plugin o el interruptor «Estilos activos», se restauran los valores anteriores.
 
@@ -90,3 +105,5 @@ La prueba `tests/obsidian-smoke.js` se ejecuta dentro de Obsidian sobre una bóv
 ### Licencias de la versión integrada
 
 La distribución integrada es **GPL-3.0-only**, por la incorporación de Advanced Tables. El núcleo original de BentoVault y Codeblock Customizer conservan sus avisos MIT en `licenses/`. Véanse [LICENSE](LICENSE) y [THIRD_PARTY.md](THIRD_PARTY.md).
+
+La comprobación visual `tests/obsidian-appearance-smoke.js` se ejecuta en la bóveda aislada `obsidian-integration-test`. Verifica contornos únicos, transparencia de pestañas y cabeceras, límites 0/100 y retirada del fondo. No modifica notas; restaura los ajustes temporales al terminar.

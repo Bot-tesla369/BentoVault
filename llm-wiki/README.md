@@ -1,0 +1,23 @@
+# BentoVault
+
+Plugin de Obsidian (≥1.4.0, interfaz en español) para personalizar el aspecto: paletas, AMOLED, tarjetas y rejilla bento, modo cristal y presets. Integra Advanced Tables 0.23.2 y Codeblock Customizer 1.4.7.
+
+JS CommonJS sin dependencias npm · Node ≥18 · GPL-3.0-only
+
+## Wiki
+- [estructura.md](estructura.md): dónde está cada cosa.
+- [registro.md](registro.md): cambios y pendientes.
+
+## Comandos
+```bash
+npm run build
+npm test
+npm run check
+```
+
+## Reglas
+- Editar `src/`; `main.js` y `styles.css` son generados.
+- Al subir versión: `manifest.json`, `package.json`, `versions.json` y la cabecera en `scripts/build.mjs`.
+- Ajuste visual nuevo: `DEFAULT_SETTINGS` + `sanitizeTheme` (entra en presets).
+- Dato local: `sanitizeSettings` y conservarlo en `loadTheme` y `resetAll`.
+- Cada cambio se anota en `registro.md`.

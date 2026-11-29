@@ -1,4 +1,4 @@
-/* BentoVault 1.1.0 · GPL-3.0. Archivo generado: node scripts/build.mjs.
+/* BentoVault 1.2.1 · GPL-3.0. Archivo generado: node scripts/build.mjs.
  * Créditos y fuentes: THIRD_PARTY.md, licenses/ y vendor/. */
 const BENTO_MODULE_FACTORIES = { tables: () => (() => { const module = { exports: {} }; const exports = module.exports;
 /*
@@ -622,7 +622,7 @@ module.exports = BentoIntegrations;
 return module.exports; })();
 /*
  * BentoVault — personalización estética extrema para Obsidian.
- * JavaScript plano (CommonJS), sin paso de compilación.
+ * JavaScript plano (CommonJS); distribución generada por scripts/build.mjs.
  * Autor: Daniel. Coautores: Claude (Anthropic) y ChatGPT (OpenAI).
  * Núcleo original MIT; distribución integrada GPL-3.0. Véase THIRD_PARTY.md.
  */
@@ -758,6 +758,13 @@ const DEFAULT_SETTINGS = {
   headingWeight: 700,
   headingSizes: [1.802, 1.602, 1.424, 1.266, 1.125, 1.0],
 
+  glass: false,
+  transparency: 72,
+  blur: 72,
+  glassImage: "",
+  roundedPanels: true,
+  panelRadius: 16,
+
   radius: 8,
   cardRadius: 16,
   cardPadding: 14,
@@ -864,6 +871,11 @@ function sanitizeTheme(src) {
     lineHeight: num(o.lineHeight, d.lineHeight, 1, 2.5),
     headingWeight: num(o.headingWeight, d.headingWeight, 100, 900),
     headingSizes: d.headingSizes.map((def, i) => num(hs[i], def, 0.6, 4)),
+    glass: typeof o.glass === "boolean" ? o.glass : d.glass,
+    transparency: num(o.transparency, d.transparency, 0, 100),
+    blur: num(o.blur, d.blur, 0, 100),
+    roundedPanels: typeof o.roundedPanels === "boolean" ? o.roundedPanels : d.roundedPanels,
+    panelRadius: num(o.panelRadius, d.panelRadius, 0, 40),
     radius: num(o.radius, d.radius, 0, 32),
     cardRadius: num(o.cardRadius, d.cardRadius, 0, 40),
     cardPadding: num(o.cardPadding, d.cardPadding, 0, 40),
@@ -885,6 +897,9 @@ function sanitizeSettings(src) {
     for (const [name, p] of Object.entries(src.presets)) presets[String(name).slice(0, 80)] = sanitizeTheme(p);
   }
   return Object.assign(theme, {
+    // La imagen es local a esta instalación: no se exporta en presets.
+    glassImage: typeof src?.glassImage === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src.glassImage) && src.glassImage.length <= 4 * 1024 * 1024 + 64
+      ? src.glassImage : "",
     previewCollapsed: !!(src && src.previewCollapsed),
     modules: Object.fromEntries(Object.keys(DEFAULT_SETTINGS.modules).map((key) => [key,
       typeof src?.modules?.[key] === "boolean" ? src.modules[key] : DEFAULT_SETTINGS.modules[key]])),
@@ -1024,6 +1039,11 @@ function buildVars(s) {
 
     "--bv-accent": a,
     "--bv-sidebar": c.sidebar,
+    "--bv-glass-primary": rgba(c.bgPrimary, 1 - s.transparency / 100),
+    "--bv-glass-secondary": rgba(c.bgSecondary, 1 - s.transparency / 100),
+    "--bv-glass-sidebar": rgba(c.sidebar, 1 - s.transparency / 100),
+    "--bv-glass-blur": (s.blur * 0.4) + "px",
+    "--bv-panel-radius": s.panelRadius + "px",
     "--bv-card-bg": rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
     "--bv-card-border": c.border,
     "--bv-card-radius": s.cardRadius + "px",
@@ -1129,6 +1149,15 @@ class BentoVaultPlugin extends Plugin {
       },
     });
     this.addCommand({
+      id: "alternar-cristal",
+      name: "Alternar modo cristal",
+      callback: () => {
+        this.settings.glass = !this.settings.glass;
+        this.applyAndSave();
+        new Notice(`BentoVault: cristal ${this.settings.glass ? "activado" : "desactivado"} (fondo interno)`);
+      },
+    });
+    this.addCommand({
       id: "alternar-plugin",
       name: "Activar/desactivar estilos",
       callback: () => {
@@ -1193,7 +1222,8 @@ class BentoVaultPlugin extends Plugin {
     if (!written || !doc.body) return;
     writeVars(doc.body, written, {});
     doc.body.classList.remove("bentovault-on");
-    doc.body.classList.remove("bv-table-design", "bv-table-stripes");
+    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-rounded-panels");
+    doc.querySelector("[data-bv-glass-background]")?.remove();
     for (const cls of Object.values(BODY_CLASSES)) doc.body.classList.remove(cls);
   }
 
@@ -1209,11 +1239,32 @@ class BentoVaultPlugin extends Plugin {
       }
       const active = scopeMatches(s.scope, body);
       body.classList.toggle("bentovault-on", active);
+      body.classList.toggle("bv-glass", active && s.glass);
+      body.classList.toggle("bv-rounded-panels", active && s.roundedPanels);
+      this.syncGlassBackground(doc, active && s.glass);
       body.classList.toggle("bv-table-design", active && s.tableDesign);
       body.classList.toggle("bv-table-stripes", active && s.tableStripes);
       for (const [k, cls] of Object.entries(BODY_CLASSES)) body.classList.toggle(cls, !!s.bento[k]);
       writeVars(body, written, active ? vars : {});
     }
+  }
+
+  syncGlassBackground(doc, active) {
+    let background = doc.querySelector("[data-bv-glass-background]");
+    if (!active) {
+      background?.remove();
+      return;
+    }
+    if (!background) {
+      background = doc.createElement("div");
+      background.setAttribute("data-bv-glass-background", "");
+      background.setAttribute("aria-hidden", "true");
+      doc.body.prepend(background);
+    }
+    // Solo se admiten imágenes raster locales validadas; nunca URLs remotas ni SVG.
+    const image = this.settings.glassImage;
+    const value = image ? `url("${image}")` : "";
+    if (background.style.backgroundImage !== value) background.style.backgroundImage = value;
   }
 
   applyAndSave() {
@@ -1228,7 +1279,7 @@ class BentoVaultPlugin extends Plugin {
 
   loadTheme(theme) {
     const t = sanitizeTheme(theme);
-    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules };
+    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules, glassImage: this.settings.glassImage };
     this.settings = Object.assign(t, keep);
     this.applyAndSave();
   }
@@ -1244,7 +1295,7 @@ class BentoVaultPlugin extends Plugin {
   }
 
   resetAll() {
-    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules };
+    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules, glassImage: this.settings.glassImage };
     this.settings = Object.assign(clone(DEFAULT_SETTINGS), keep);
     this.applyAndSave();
   }
@@ -1386,6 +1437,52 @@ function toggleSetting(plugin, container, name, desc, get, setv, after) {
     );
 }
 
+function renderGlassSettings(plugin, container) {
+  new Setting(container).setName("🪟 Cristal y paneles redondeados").setHeading();
+  container.createDiv({ cls: "bv-section-desc", text:
+    "El cristal deja ver un fondo interno, con texto nítido. En Linux, Obsidian no admite transparencia nativa hacia el escritorio ni otras ventanas. El fondo geométrico inicial permite ver el cambio al activar el modo; puedes sustituirlo por tu imagen." });
+  toggleSetting(plugin, container, "Modo cristal (fondo interno)", "Compatible con AMOLED. Se activa con transparencia y desenfoque iniciales del 72 %.",
+    () => plugin.settings.glass, v => { plugin.settings.glass = v; });
+  sliderSetting(plugin, container, "Transparencia", "0 % = paneles opacos · 100 % = sin relleno. El texto y los controles conservan su opacidad.",
+    () => plugin.settings.transparency, v => { plugin.settings.transparency = v; }, 0, 100, 1, v => v + " %");
+  sliderSetting(plugin, container, "Desenfoque del fondo", "0 = imagen nítida · 100 = desenfoque máximo (40 px). Solo afecta al fondo interno.",
+    () => plugin.settings.blur, v => { plugin.settings.blur = v; }, 0, 100, 1, v => v + " %");
+  const input = container.createEl("input", { cls: "bv-file-input", attr: { type: "file", accept: "image/png,image/jpeg,image/webp" } });
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 3 * 1024 * 1024) {
+      new Notice("Elige una imagen PNG, JPEG o WebP de hasta 3 MiB.");
+      return;
+    }
+    try {
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      const image = `data:${file.type};base64,${obsidian.arrayBufferToBase64(bytes.buffer)}`;
+      // Valida también la decodificación, no solo el MIME declarado por el archivo.
+      const bitmap = await createImageBitmap(file);
+      bitmap.close();
+      plugin.settings.glassImage = sanitizeSettings({ glassImage: image }).glassImage;
+      plugin.applyAndSave();
+      new Notice("Fondo local guardado. Activa el modo cristal para verlo.");
+    } catch (error) {
+      console.error("BentoVault: no se pudo cargar el fondo", error);
+      new Notice("No se pudo leer la imagen. Prueba con otro PNG, JPEG o WebP.");
+    }
+  });
+  new Setting(container).setName("Imagen de fondo local")
+    .setDesc("PNG, JPEG o WebP, hasta 3 MiB. Se guarda en data.json; no se sube a Internet ni se incluye en los presets.")
+    .addButton(b => b.setButtonText("Elegir imagen…").onClick(() => input.click()))
+    .addButton(b => b.setButtonText("Fondo inicial").onClick(() => {
+      plugin.settings.glassImage = "";
+      plugin.applyAndSave();
+    }));
+  toggleSetting(plugin, container, "Paneles redondeados", "Enmarca notas, gráfica, paneles laterales, cinta y pestañas como tarjetas.",
+    () => plugin.settings.roundedPanels, v => { plugin.settings.roundedPanels = v; });
+  sliderSetting(plugin, container, "Radio de paneles", "Independiente del radio de las tarjetas dentro de las notas.",
+    () => plugin.settings.panelRadius, v => { plugin.settings.panelRadius = v; }, 0, 40, 1, v => v + " px");
+}
+
 function renderSwatches(plugin, container, onApply) {
   const grid = container.createDiv({ cls: "bv-swatches" });
   for (const p of PALETTES) {
@@ -1503,6 +1600,8 @@ class QuickPanelModal extends Modal {
     toggleSetting(pl, ctl, "Estilos activos", "", () => pl.settings.enabled, (v) => (pl.settings.enabled = v));
     toggleSetting(pl, ctl, "Modo AMOLED", "Negro puro en fondos y paneles.", () => pl.settings.amoled, (v) => (pl.settings.amoled = v), () => this.render());
 
+    renderGlassSettings(pl, ctl);
+
     new Setting(ctl).setName("Paletas").setHeading();
     renderSwatches(pl, ctl, () => this.render());
 
@@ -1615,6 +1714,8 @@ class BentoVaultSettingTab extends PluginSettingTab {
           .onChange((v) => { s.scope = v; pl.applyAndSave(); })
       );
     toggleSetting(pl, el, "Modo AMOLED", "Negro puro (#000) en fondos, barra lateral, código y citas.", () => s.amoled, (v) => (s.amoled = v), () => this.refresh());
+
+    renderGlassSettings(pl, el);
 
     /* --- Paletas --- */
     new Setting(el).setName("Paletas predefinidas").setHeading();

@@ -2,6 +2,14 @@
 
 Formato: versión · fecha · estado; qué cambió, archivos y verificación. Lo más nuevo arriba.
 
+## 1.3.0 · 2026-12-01
+- Bloques de código (`pre`, CM6 y Codeblock Customizer) e imágenes insertadas (`img`, `.image-embed`) con esquinas redondeadas (`mediaRadius`, 14 px por defecto) y marco rojo configurable (`codeBorder`, `imageBorder`, grosores independientes y halo al pasar el ratón).
+- Interfaz minimalista moderna (`modernUi` activo por defecto, `panelGap` 8 px): cinta lateral flotante, explorador de archivos con tarjetas pill, pestañas redondeadas, paleta tipo Raycast (`.prompt`), barra de estado flotante, tarjetas de propiedades/metadatos, etiquetas, casillas de tarea y separadores refinados.
+- Modo cristal / transparente ampliado: 5 fondos integrados (`GLASS_PRESETS`: `bento`, `aurora`, `crimson`, `obsidian`, `ocean`), soporte de imagen/GIF local (`data:image/gif` incluido), oscurecimiento (`glassDim`, 0–85 %) mediante `[data-bv-glass-background]::after` y saturación del cristal (`glassSaturation`, 50–200 %) + desenfoque de paneles (`--bv-glass-surface-blur`).
+- Capturas reales generadas en `docs/screenshots/{bentovault-workspace,bentovault-glass,bentovault-palette}.png` y añadidas a `README.md`.
+- Archivos: `src/bentovault.{js,css}`, `main.js`, `styles.css`, `manifest.json`, `package.json`, `versions.json`, `scripts/build.mjs`, `tests/settings.test.cjs`, `README.md`, `docs/screenshots/`, `llm-wiki/{README,estructura,registro}.md`.
+- Verificado: `npm run build`, `npm test` (13/13) y `npm run check`. Smoke interactivo dentro de Obsidian (`tests/obsidian-*-smoke.js`): no ejecutado.
+
 ## 1.2.1 · 2026-11-29
 Incluye 1.2.0 (listada en `versions.json`, sin commit propio).
 - Modo cristal sobre fondo interno: transparencia y desenfoque (72 % por defecto), imagen local PNG/JPEG/WebP ≤3 MiB (excluida de presets), comando «Alternar modo cristal».

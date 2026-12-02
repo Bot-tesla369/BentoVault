@@ -1,6 +1,6 @@
 # BentoVault
 
-Plugin de Obsidian (≥1.4.0, interfaz en español) para personalizar el aspecto: paletas, AMOLED, tarjetas y rejilla bento, modo cristal y presets. Integra Advanced Tables 0.23.2 y Codeblock Customizer 1.4.7.
+Plugin de Obsidian (≥1.4.0, interfaz en español, v1.3.0) para personalizar el aspecto: interfaz minimalista moderna (`modernUi`), bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, paletas, AMOLED, tarjetas y rejilla bento, modo cristal configurable (con fondos predefinidos o imagen/GIF local) y presets. Integra Advanced Tables 0.23.2 y Codeblock Customizer 1.4.7.
 
 JS CommonJS sin dependencias npm · Node ≥18 · GPL-3.0-only
 

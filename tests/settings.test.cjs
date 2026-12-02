@@ -127,3 +127,58 @@ test('retira fondo y clases al cambiar de ámbito, apagar estilos y descargar en
  assert.equal(b.values.size,0);
  assert.equal(plugin.docs.size,0);
 });
+
+test('activa marcos rojos redondeados en código e imágenes, interfaz moderna y cristal configurable', () => {
+ const defaults = sanitizeSettings({});
+ assert.equal(defaults.bento.code, true);
+ assert.equal(defaults.bento.images, true);
+ assert.equal(defaults.modernUi, true);
+ assert.equal(defaults.mediaRadius, 14);
+ assert.equal(defaults.panelGap, 8);
+ assert.equal(defaults.colors.codeBorder, '#ff1744');
+ assert.equal(defaults.colors.imageBorder, '#ff1744');
+ assert.equal(defaults.glassPreset, 'bento');
+ assert.equal(defaults.glassDim, 30);
+ assert.equal(defaults.glassSaturation, 125);
+
+ const clamped = sanitizeSettings({
+  panelGap: 99,
+  mediaRadius: -5,
+  codeBorderWidth: 12,
+  imageBorderWidth: 9,
+  glassDim: 200,
+  glassSaturation: 10,
+  glassPreset: 'invalido',
+  glassImage: 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+ });
+ assert.equal(clamped.panelGap, 20);
+ assert.equal(clamped.mediaRadius, 0);
+ assert.equal(clamped.codeBorderWidth, 4);
+ assert.equal(clamped.imageBorderWidth, 4);
+ assert.equal(clamped.glassDim, 90);
+ assert.equal(clamped.glassSaturation, 80);
+ assert.equal(clamped.glassPreset, 'bento');
+ assert.ok(clamped.glassImage.startsWith('data:image/gif;base64,'));
+
+ const vars = buildVars(defaults);
+ assert.equal(vars['--bv-media-radius'], '14px');
+ assert.equal(vars['--bv-code-border'], '#ff1744');
+ assert.equal(vars['--bv-image-border'], '#ff1744');
+ assert.equal(vars['--bv-panel-gap'], '8px');
+ assert.equal(vars['--bv-glass-dim'], 'rgba(0, 0, 0, 0.3)');
+ assert.equal(vars['--bv-glass-saturate'], '125%');
+
+ const plugin = new Plugin();
+ const docWrap = fakeDoc();
+ plugin.docs = new Map([[docWrap.doc, new Map()]]);
+ plugin.settings = sanitizeSettings({ glass: true, glassPreset: 'crimson', modernUi: true });
+ plugin.applyStyles();
+ assert.ok(docWrap.classes.has('bv-modern-ui'));
+ assert.ok(docWrap.classes.has('bv-bento-code'));
+ assert.ok(docWrap.classes.has('bv-bento-images'));
+ plugin.settings.enabled = false;
+ plugin.applyStyles();
+ assert.equal(docWrap.classes.has('bv-modern-ui'), false);
+ assert.equal(docWrap.classes.has('bv-bento-code'), false);
+ assert.equal(docWrap.classes.has('bv-bento-images'), false);
+});

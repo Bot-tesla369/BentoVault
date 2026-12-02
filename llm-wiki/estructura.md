@@ -6,6 +6,7 @@ BentoVault/
 │   ├── bentovault.js    núcleo: paletas, ajustes, variables CSS, plugin y paneles
 │   ├── integrations.js  módulos integrados: carga, comandos, guardado y migración
 │   └── bentovault.css   estilos propios
+├── docs/screenshots/    capturas de vista previa para README.md
 ├── scripts/build.mjs    verifica vendor/ (SHA-256) y genera main.js y styles.css
 ├── tests/
 │   ├── *.test.cjs       pruebas Node (npm test)

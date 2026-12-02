@@ -1,4 +1,4 @@
-/* BentoVault 1.2.1 · GPL-3.0. Archivo generado: node scripts/build.mjs.
+/* BentoVault 1.3.0 · GPL-3.0. Archivo generado: node scripts/build.mjs.
  * Créditos y fuentes: THIRD_PARTY.md, licenses/ y vendor/. */
 const BENTO_MODULE_FACTORIES = { tables: () => (() => { const module = { exports: {} }; const exports = module.exports;
 /*
@@ -713,6 +713,8 @@ function makeColors(accent, base) {
     link: light ? mix(accent, "#000000", 0.15) : mix(accent, "#ffffff", 0.25),
     codeBg: bg2,
     codeText: mix(accent, text, 0.55),
+    codeBorder: accent,
+    imageBorder: accent,
     quoteBorder: accent,
     quoteBg: mix(bg, accent, 0.05),
     quoteText: mix(text, bg, 0.15),
@@ -744,6 +746,14 @@ const PALETTES = [
 /* =========================================================
    Ajustes por defecto
    ========================================================= */
+const GLASS_PRESETS = {
+  bento: "Bento geométrico",
+  crimson: "AMOLED Carmesí",
+  aurora: "Aurora boreal",
+  cyber: "Neón nocturno",
+  obsidian: "Grafito sutil",
+};
+
 const DEFAULT_SETTINGS = {
   enabled: true,
   scope: "both", // both | dark | light
@@ -761,12 +771,20 @@ const DEFAULT_SETTINGS = {
   glass: false,
   transparency: 72,
   blur: 72,
+  glassDim: 30,
+  glassSaturation: 125,
+  glassPreset: "bento",
   glassImage: "",
+  modernUi: true,
   roundedPanels: true,
   panelRadius: 16,
+  panelGap: 8,
 
   radius: 8,
   cardRadius: 16,
+  mediaRadius: 14,
+  codeBorderWidth: 1.5,
+  imageBorderWidth: 1.5,
   cardPadding: 14,
   bentoGap: 12,
 
@@ -775,7 +793,7 @@ const DEFAULT_SETTINGS = {
   selectionOpacity: 0.3,
   glow: 0.35,
 
-  bento: { callouts: true, quotes: true, code: false, tables: false, embeds: true, hover: true },
+  bento: { callouts: true, quotes: true, code: true, tables: false, embeds: true, images: true, hover: true },
 
   previewCollapsed: false,
   modules: { tables: true, code: true },
@@ -799,6 +817,8 @@ const COLOR_LABELS = {
   link: ["Enlaces", "Internos y externos."],
   codeBg: ["Fondo de código", ""],
   codeText: ["Texto de código", ""],
+  codeBorder: ["Marco de bloques de código", "Borde redondeado en bloques de código."],
+  imageBorder: ["Marco de imágenes insertadas", "Borde redondeado alrededor de imágenes en las notas."],
   quoteBorder: ["Borde de citas", ""],
   quoteBg: ["Fondo de citas", ""],
   quoteText: ["Texto de citas", ""],
@@ -815,7 +835,7 @@ const COLOR_GROUPS = [
   ["Títulos", ["h1", "h2", "h3", "h4", "h5", "h6"]],
   ["Fondos", ["bgPrimary", "bgSecondary", "sidebar", "border"]],
   ["Texto y enlaces", ["text", "link"]],
-  ["Bloques de código", ["codeBg", "codeText"]],
+  ["Bloques de código e imágenes", ["codeBg", "codeText", "codeBorder", "imageBorder"]],
   ["Colores de tablas", ["tableHeaderBg", "tableHeaderText", "tableStripeBg", "tableBorder"]],
   ["Citas", ["quoteBorder", "quoteBg", "quoteText"]],
   ["Etiquetas", ["tagBg", "tagText"]],
@@ -834,6 +854,7 @@ const BODY_CLASSES = {
   code: "bv-bento-code",
   tables: "bv-bento-tables",
   embeds: "bv-bento-embeds",
+  images: "bv-bento-images",
   hover: "bv-bento-hover",
 };
 
@@ -874,10 +895,18 @@ function sanitizeTheme(src) {
     glass: typeof o.glass === "boolean" ? o.glass : d.glass,
     transparency: num(o.transparency, d.transparency, 0, 100),
     blur: num(o.blur, d.blur, 0, 100),
+    glassDim: num(o.glassDim, d.glassDim, 0, 90),
+    glassSaturation: num(o.glassSaturation, d.glassSaturation, 80, 200),
+    glassPreset: Object.prototype.hasOwnProperty.call(GLASS_PRESETS, o.glassPreset) ? o.glassPreset : d.glassPreset,
+    modernUi: typeof o.modernUi === "boolean" ? o.modernUi : d.modernUi,
     roundedPanels: typeof o.roundedPanels === "boolean" ? o.roundedPanels : d.roundedPanels,
     panelRadius: num(o.panelRadius, d.panelRadius, 0, 40),
+    panelGap: num(o.panelGap, d.panelGap, 0, 20),
     radius: num(o.radius, d.radius, 0, 32),
     cardRadius: num(o.cardRadius, d.cardRadius, 0, 40),
+    mediaRadius: num(o.mediaRadius, d.mediaRadius, 0, 32),
+    codeBorderWidth: num(o.codeBorderWidth, d.codeBorderWidth, 0, 4),
+    imageBorderWidth: num(o.imageBorderWidth, d.imageBorderWidth, 0, 4),
     cardPadding: num(o.cardPadding, d.cardPadding, 0, 40),
     bentoGap: num(o.bentoGap, d.bentoGap, 0, 48),
     cardOpacity: num(o.cardOpacity, d.cardOpacity, 0, 1),
@@ -898,7 +927,7 @@ function sanitizeSettings(src) {
   }
   return Object.assign(theme, {
     // La imagen es local a esta instalación: no se exporta en presets.
-    glassImage: typeof src?.glassImage === "string" && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(src.glassImage) && src.glassImage.length <= 4 * 1024 * 1024 + 64
+    glassImage: typeof src?.glassImage === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src.glassImage) && src.glassImage.length <= 4 * 1024 * 1024 + 64
       ? src.glassImage : "",
     previewCollapsed: !!(src && src.previewCollapsed),
     modules: Object.fromEntries(Object.keys(DEFAULT_SETTINGS.modules).map((key) => [key,
@@ -1038,12 +1067,24 @@ function buildVars(s) {
     "--scrollbar-active-thumb-bg": rgba(a, 0.5),
 
     "--bv-accent": a,
+    "--bv-accent-rgb": rgbList(a),
     "--bv-sidebar": c.sidebar,
     "--bv-glass-primary": rgba(c.bgPrimary, 1 - s.transparency / 100),
     "--bv-glass-secondary": rgba(c.bgSecondary, 1 - s.transparency / 100),
     "--bv-glass-sidebar": rgba(c.sidebar, 1 - s.transparency / 100),
     "--bv-glass-blur": (s.blur * 0.4) + "px",
+    "--bv-glass-surface-blur": Math.round(s.blur * 0.22) + "px",
+    "--bv-glass-dim": rgba("#000000", s.glassDim / 100),
+    "--bv-glass-saturate": s.glassSaturation + "%",
     "--bv-panel-radius": s.panelRadius + "px",
+    "--bv-panel-gap": s.panelGap + "px",
+    "--bv-media-radius": s.mediaRadius + "px",
+    "--bv-code-border": c.codeBorder,
+    "--bv-code-border-rgb": rgbList(c.codeBorder),
+    "--bv-code-border-width": s.codeBorderWidth + "px",
+    "--bv-image-border": c.imageBorder,
+    "--bv-image-border-rgb": rgbList(c.imageBorder),
+    "--bv-image-border-width": s.imageBorderWidth + "px",
     "--bv-card-bg": rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
     "--bv-card-border": c.border,
     "--bv-card-radius": s.cardRadius + "px",
@@ -1222,7 +1263,7 @@ class BentoVaultPlugin extends Plugin {
     if (!written || !doc.body) return;
     writeVars(doc.body, written, {});
     doc.body.classList.remove("bentovault-on");
-    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-rounded-panels");
+    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-rounded-panels", "bv-modern-ui");
     doc.querySelector("[data-bv-glass-background]")?.remove();
     for (const cls of Object.values(BODY_CLASSES)) doc.body.classList.remove(cls);
   }
@@ -1241,6 +1282,7 @@ class BentoVaultPlugin extends Plugin {
       body.classList.toggle("bentovault-on", active);
       body.classList.toggle("bv-glass", active && s.glass);
       body.classList.toggle("bv-rounded-panels", active && s.roundedPanels);
+      body.classList.toggle("bv-modern-ui", active && s.modernUi);
       this.syncGlassBackground(doc, active && s.glass);
       body.classList.toggle("bv-table-design", active && s.tableDesign);
       body.classList.toggle("bv-table-stripes", active && s.tableStripes);
@@ -1261,6 +1303,7 @@ class BentoVaultPlugin extends Plugin {
       background.setAttribute("aria-hidden", "true");
       doc.body.prepend(background);
     }
+    background.setAttribute("data-bv-glass-preset", this.settings.glassPreset || "bento");
     // Solo se admiten imágenes raster locales validadas; nunca URLs remotas ni SVG.
     const image = this.settings.glassImage;
     const value = image ? `url("${image}")` : "";
@@ -1438,22 +1481,36 @@ function toggleSetting(plugin, container, name, desc, get, setv, after) {
 }
 
 function renderGlassSettings(plugin, container) {
-  new Setting(container).setName("🪟 Cristal y paneles redondeados").setHeading();
+  new Setting(container).setName("🪟 Cristal, transparencia e interfaz moderna").setHeading();
   container.createDiv({ cls: "bv-section-desc", text:
-    "El cristal deja ver un fondo interno, con texto nítido. En Linux, Obsidian no admite transparencia nativa hacia el escritorio ni otras ventanas. El fondo geométrico inicial permite ver el cambio al activar el modo; puedes sustituirlo por tu imagen." });
-  toggleSetting(plugin, container, "Modo cristal (fondo interno)", "Compatible con AMOLED. Se activa con transparencia y desenfoque iniciales del 72 %.",
+    "El modo transparente/cristal proyecta un fondo interno difuminado (con imagen propia o tema integrado) y paneles translúcidos configurables sin perder nitidez en el texto. En Linux, Obsidian no admite transparencia nativa hacia el escritorio." });
+  toggleSetting(plugin, container, "Interfaz moderna minimalista", "Cinta flotante, explorador de archivos con indicador activo, pestañas píldora, paleta flotante y barra de estado moderna.",
+    () => plugin.settings.modernUi, v => { plugin.settings.modernUi = v; });
+  toggleSetting(plugin, container, "Modo transparente / cristal", "Compatible con AMOLED. Activa fondos translúcidos y difuminados en paneles, cinta, pestañas y tarjetas.",
     () => plugin.settings.glass, v => { plugin.settings.glass = v; });
   sliderSetting(plugin, container, "Transparencia", "0 % = paneles opacos · 100 % = sin relleno. El texto y los controles conservan su opacidad.",
     () => plugin.settings.transparency, v => { plugin.settings.transparency = v; }, 0, 100, 1, v => v + " %");
-  sliderSetting(plugin, container, "Desenfoque del fondo", "0 = imagen nítida · 100 = desenfoque máximo (40 px). Solo afecta al fondo interno.",
+  sliderSetting(plugin, container, "Difuminado (desenfoque)", "0 = fondo nítido · 100 = desenfoque máximo (40 px). Solo afecta al fondo y cristal.",
     () => plugin.settings.blur, v => { plugin.settings.blur = v; }, 0, 100, 1, v => v + " %");
-  const input = container.createEl("input", { cls: "bv-file-input", attr: { type: "file", accept: "image/png,image/jpeg,image/webp" } });
+  sliderSetting(plugin, container, "Oscurecimiento del fondo", "Atenúa la imagen tras los paneles para mejorar la lectura.",
+    () => plugin.settings.glassDim, v => { plugin.settings.glassDim = v; }, 0, 90, 5, v => v + " %");
+  sliderSetting(plugin, container, "Saturación del cristal", "Realza los colores detrás de los paneles esmerilados.",
+    () => plugin.settings.glassSaturation, v => { plugin.settings.glassSaturation = v; }, 80, 200, 5, v => v + " %");
+  new Setting(container)
+    .setName("Fondo integrado (sin imagen)")
+    .setDesc("Se muestra cuando no hay una imagen local seleccionada.")
+    .addDropdown((d) =>
+      d.addOptions(GLASS_PRESETS)
+        .setValue(plugin.settings.glassPreset)
+        .onChange((v) => { plugin.settings.glassPreset = v; plugin.applyAndSave(); })
+    );
+  const input = container.createEl("input", { cls: "bv-file-input", attr: { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif" } });
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type) || file.size > 3 * 1024 * 1024) {
-      new Notice("Elige una imagen PNG, JPEG o WebP de hasta 3 MiB.");
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) || file.size > 3 * 1024 * 1024) {
+      new Notice("Elige una imagen PNG, JPEG, WebP o GIF de hasta 3 MiB.");
       return;
     }
     try {
@@ -1464,23 +1521,28 @@ function renderGlassSettings(plugin, container) {
       bitmap.close();
       plugin.settings.glassImage = sanitizeSettings({ glassImage: image }).glassImage;
       plugin.applyAndSave();
-      new Notice("Fondo local guardado. Activa el modo cristal para verlo.");
+      new Notice("Fondo local guardado. Activa el modo transparente/cristal para verlo.");
     } catch (error) {
       console.error("BentoVault: no se pudo cargar el fondo", error);
-      new Notice("No se pudo leer la imagen. Prueba con otro PNG, JPEG o WebP.");
+      new Notice("No se pudo leer la imagen. Prueba con otro PNG, JPEG, WebP o GIF.");
     }
   });
-  new Setting(container).setName("Imagen de fondo local")
-    .setDesc("PNG, JPEG o WebP, hasta 3 MiB. Se guarda en data.json; no se sube a Internet ni se incluye en los presets.")
+  const imgSetting = new Setting(container).setName("Imagen de fondo local")
+    .setDesc("PNG, JPEG, WebP o GIF, hasta 3 MiB. Se guarda en data.json; no se sube a Internet ni se incluye en los presets.")
     .addButton(b => b.setButtonText("Elegir imagen…").onClick(() => input.click()))
-    .addButton(b => b.setButtonText("Fondo inicial").onClick(() => {
+    .addButton(b => b.setButtonText("Usar fondo integrado").onClick(() => {
       plugin.settings.glassImage = "";
       plugin.applyAndSave();
+      if (thumb) thumb.style.backgroundImage = "";
     }));
-  toggleSetting(plugin, container, "Paneles redondeados", "Enmarca notas, gráfica, paneles laterales, cinta y pestañas como tarjetas.",
+  const thumb = imgSetting.controlEl.createDiv({ cls: "bv-glass-thumb" });
+  if (plugin.settings.glassImage) thumb.style.backgroundImage = `url("${plugin.settings.glassImage}")`;
+  toggleSetting(plugin, container, "Paneles redondeados", "Enmarca notas, gráfica, explorador de archivos, cinta y pestañas como tarjetas.",
     () => plugin.settings.roundedPanels, v => { plugin.settings.roundedPanels = v; });
-  sliderSetting(plugin, container, "Radio de paneles", "Independiente del radio de las tarjetas dentro de las notas.",
+  sliderSetting(plugin, container, "Radio de paneles", "Independiente del radio de tarjetas, bloques de código e imágenes.",
     () => plugin.settings.panelRadius, v => { plugin.settings.panelRadius = v; }, 0, 40, 1, v => v + " px");
+  sliderSetting(plugin, container, "Separación entre paneles", "Espacio limpio entre explorador, cinta y grupos de pestañas.",
+    () => plugin.settings.panelGap, v => { plugin.settings.panelGap = v; }, 0, 20, 1, v => v + " px");
 }
 
 function renderSwatches(plugin, container, onApply) {
@@ -1518,6 +1580,8 @@ function renderPreview(container) {
   muted.createSpan({ cls: "bv-preview-muted", text: "Texto atenuado de ejemplo." });
   pv.createEl("blockquote").createEl("p", { text: "Una cita: «Menos, pero mejor.»" });
   pv.createEl("pre").createEl("code", { text: "const vault = 'bento';\nconsole.log(vault);" });
+  const imgSample = pv.createDiv({ cls: "bv-preview-media-box" });
+  imgSample.createDiv({ cls: "bv-preview-img-mock", text: "Imagen insertada · marco y esquinas redondeadas" });
 
   const callout = (type, title, body, color) => {
     const c = pv.createDiv({ cls: "callout", attr: { "data-callout": type } });
@@ -1613,11 +1677,14 @@ class QuickPanelModal extends Modal {
       .addButton((b) => b.setButtonText("Degradado").onClick(() => { pl.headingsFromAccent("gradient"); this.render(); }))
       .addButton((b) => b.setButtonText("Igual al acento").onClick(() => { pl.headingsFromAccent("flat"); this.render(); }));
 
-    new Setting(ctl).setName("Forma").setHeading();
+    new Setting(ctl).setName("Forma, código e imágenes").setHeading();
     sliderSetting(pl, ctl, "Radio de bordes", "", () => pl.settings.radius, (v) => (pl.settings.radius = v), 0, 24, 1, (v) => v + "px");
     sliderSetting(pl, ctl, "Radio de tarjetas", "", () => pl.settings.cardRadius, (v) => (pl.settings.cardRadius = v), 0, 32, 1, (v) => v + "px");
+    sliderSetting(pl, ctl, "Radio en código e imágenes", "", () => pl.settings.mediaRadius, (v) => (pl.settings.mediaRadius = v), 0, 32, 1, (v) => v + "px");
     sliderSetting(pl, ctl, "Brillo de tarjetas", "", () => pl.settings.glow, (v) => (pl.settings.glow = v), 0, 1, 0.05, (v) => Math.round(v * 100) + "%");
     toggleSetting(pl, ctl, "Callouts como tarjetas bento", "", () => pl.settings.bento.callouts, (v) => (pl.settings.bento.callouts = v));
+    toggleSetting(pl, ctl, "Bloques de código con marco", "", () => pl.settings.bento.code, (v) => (pl.settings.bento.code = v));
+    toggleSetting(pl, ctl, "Imágenes con marco redondeado", "", () => pl.settings.bento.images, (v) => (pl.settings.bento.images = v));
 
     const names = Object.keys(s.presets);
     if (names.length) {
@@ -1770,13 +1837,17 @@ class BentoVaultSettingTab extends PluginSettingTab {
     const bentoOpts = [
       ["callouts", "Callouts", ""],
       ["quotes", "Citas", "En modo lectura."],
-      ["code", "Bloques de código", "Tarjeta exterior. El módulo integrado de código gestiona encabezados, líneas y colores."],
+      ["code", "Bloques de código con marco redondeado", "Aplica esquinas redondeadas y marco de color en lectura, edición y Codeblock Customizer."],
+      ["images", "Imágenes insertadas con marco redondeado", "Redondea y enmarca imágenes y adjuntos visuales dentro de las notas."],
       ["tables", "Tablas", "En modo lectura."],
       ["embeds", "Notas incrustadas", ""],
       ["hover", "Elevar al pasar el ratón", ""],
     ];
     for (const [k, n, d] of bentoOpts) toggleSetting(pl, el, n, d, () => s.bento[k], (v) => (s.bento[k] = v));
     sliderSetting(pl, el, "Radio de tarjetas", "", () => s.cardRadius, (v) => (s.cardRadius = v), 0, 32, 1, (v) => v + "px");
+    sliderSetting(pl, el, "Radio de código e imágenes", "Esquinas redondeadas para bloques de código e imágenes insertadas.", () => s.mediaRadius, (v) => (s.mediaRadius = v), 0, 32, 1, (v) => v + "px");
+    sliderSetting(pl, el, "Grosor de marco de código", "", () => s.codeBorderWidth, (v) => (s.codeBorderWidth = v), 0, 4, 0.5, (v) => v + "px");
+    sliderSetting(pl, el, "Grosor de marco de imágenes", "", () => s.imageBorderWidth, (v) => (s.imageBorderWidth = v), 0, 4, 0.5, (v) => v + "px");
     sliderSetting(pl, el, "Relleno interior", "", () => s.cardPadding, (v) => (s.cardPadding = v), 4, 32, 1, (v) => v + "px");
     sliderSetting(pl, el, "Separación en rejilla [!bento]", "", () => s.bentoGap, (v) => (s.bentoGap = v), 0, 40, 1, (v) => v + "px");
     sliderSetting(pl, el, "Brillo con el acento", "", () => s.glow, (v) => (s.glow = v), 0, 1, 0.05, (v) => Math.round(v * 100) + "%");

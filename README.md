@@ -1,19 +1,31 @@
 # BentoVault
 
-Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español.
+Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español y en **v1.3.0** incorpora una estética minimalista moderna con paneles flotantes, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente personalizable.
+
+## Vista previa de la interfaz
+
+| Espacio de trabajo moderno (AMOLED Rojo) | Modo transparente / cristal (difuminado y fondo propio) |
+| --- | --- |
+| ![Espacio de trabajo BentoVault 1.3](docs/screenshots/bentovault-workspace.png) | ![Modo cristal configurable en BentoVault 1.3](docs/screenshots/bentovault-glass.png) |
+
+### Paleta rápida y comandos estilo Raycast
+
+![Paleta de comandos moderna en BentoVault 1.3](docs/screenshots/bentovault-palette.png)
 
 ## Cómo abrirlo
 - **Panel rápido:** el icono de paleta 🎨 de la cinta izquierda, o `Ctrl+P` → «BentoVault: Abrir panel rápido».
 - **Ajustes completos:** Ajustes → Complementos de la comunidad → **BentoVault**, o `Ctrl+P` → «BentoVault: Abrir ajustes completos».
-- Otros comandos: «Alternar modo AMOLED», «Activar/desactivar estilos», «Aplicar la siguiente paleta». Puedes asignarles atajos en Ajustes → Atajos de teclado.
+- Otros comandos: «Alternar modo AMOLED», «Activar/desactivar estilos», «Alternar modo cristal» y «Aplicar la siguiente paleta». Puedes asignarles atajos en Ajustes → Atajos de teclado.
 
 ## Qué incluye
-- Colores para el acento, H1–H6, el fondo principal y el secundario, la barra lateral, los bordes, el texto, los enlaces, el código, las citas y las etiquetas. Cada color tiene un selector, un campo hex y un botón para restablecerlo.
+- **Interfaz minimalista moderna (`modernUi`):** cinta lateral tipo cápsula flotante, explorador de archivos con árbol pill y botones superiores limpios, pestañas redondeadas estilo píldora, paneles separados por márgenes configurables (`panelGap`), paleta de comandos tipo Raycast con `backdrop-filter`, tarjetas de metadatos/propiedades redondeadas, barra de estado flotante, separadores sutiles y barras de desplazamiento refinadas.
+- **Código e imágenes con esquinas redondeadas y marco rojo:** por defecto tanto los bloques de código (`pre`, CodeMirror 6 y Codeblock Customizer) como las imágenes insertadas (`img` y `.image-embed`) se renderizan como tarjetas con radio configurable (`mediaRadius`, 14 px por defecto), borde rojo acento configurable (`codeBorder` / `imageBorder` y grosores independientes) y resplandor suave al pasar el ratón.
+- Colores para el acento, H1–H6, el fondo principal y el secundario, la barra lateral, los bordes, el texto, los enlaces, el código (`codeBorder`), las imágenes (`imageBorder`), las citas y las etiquetas. Cada color tiene un selector, un campo hex y un botón para restablecerlo.
 - 11 paletas predefinidas, entre ellas Tidepool Rojo, AMOLED Rojo, Carmesí, Neón cian y Papel (claro).
 - **Modo AMOLED:** pone negro puro en los fondos, la barra lateral, el código y las citas.
 - Tipografías de la interfaz, del texto y monoespaciada; tamaño del texto, interlineado, grosor de los títulos y tamaño de cada título.
-- Radio de bordes y opacidades (texto atenuado, selección y fondo de las tarjetas).
-- **Estilo bento:** muestra como tarjetas los callouts, las citas, las tablas, las notas incrustadas y el código (este último es opcional). Las tarjetas tienen radio, relleno, brillo con el color de acento y se elevan al pasar el ratón.
+- Radio de bordes, radio multimedia (`0–32 px`), separación entre paneles (`0–24 px`) y opacidades (texto atenuado, selección y fondo de las tarjetas).
+- **Estilo bento:** muestra como tarjetas los callouts, las citas, las tablas, las notas incrustadas, el código y las imágenes insertadas. Las tarjetas tienen radio, relleno, brillo con el color de acento y elevación al pasar el ratón.
 - **Rejilla bento:**
   ```markdown
   > [!bento|3]
@@ -29,15 +41,18 @@ Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en e
   `[!bento]` reparte las columnas automáticamente; `[!bento|2]`, `[!bento|3]` y `[!bento|4]` fijan su número.
 - **Presets:** puedes guardarlos, cargarlos, sobrescribirlos y eliminarlos. Al exportar, el JSON se guarda en `presets/` y se copia al portapapeles. Para importar, elige un archivo o pega el JSON. Hay un botón para restablecerlo todo, que conserva los presets.
 
-## 🪟 Cristal y paneles redondeados
+## 🪟 Modo transparente / cristal y paneles redondeados
 
 En el panel rápido y en **Ajustes → BentoVault → Cristal y paneles redondeados**:
 
-- **Modo cristal (fondo interno):** desactivado inicialmente. Al activarlo se muestran fondos translúcidos con **72 % de transparencia y 72 % de desenfoque**. Funciona también con AMOLED.
-- **Transparencia, 0–100 %:** 0 deja los paneles opacos; 100 elimina su relleno. El texto, los botones y los menús conservan su legibilidad.
-- **Desenfoque, 0–100:** regula el fondo interno entre 0 y 40 px; no desenfoca el texto. El porcentaje es una escala del plugin, no una medida física del compositor.
-- **Imagen de fondo local:** permite elegir PNG, JPEG o WebP de hasta 3 MiB. Sin imagen se muestra un fondo geométrico de colores para apreciar el efecto desde la primera activación.
-- **Paneles redondeados:** activados inicialmente, con radio de 16 px, ajustable entre 0 y 40 px. Cada grupo reúne la barra de pestañas y su contenido en una tarjeta con un único contorno. Las pestañas activas tienen un relleno sutil; las líneas de los divisores solo aparecen al interactuar y conservan el redimensionado. Los botones usan el «Radio de bordes» existente.
+- **Modo cristal (fondo interno):** desactivado inicialmente. Al activarlo muestra paneles translúcidos flotantes sobre una capa de fondo configurable con **72 % de transparencia y 72 % de desenfoque** iniciales. Funciona también con AMOLED.
+- **Fondos predefinidos e imagen o GIF local:** elige entre 5 fondos ambientales integrados (**Bento geométrico**, **Aurora**, **Brasa carmesí**, **Noche AMOLED**, **Océano profundo**) o carga una imagen local (**PNG, JPEG, WebP o GIF** de hasta 3 MiB).
+- **Controles libres de cristal:**
+  - **Transparencia (`0–100 %`):** 0 deja los paneles opacos; 100 elimina su relleno dejando visible el fondo.
+  - **Desenfoque (`0–100`):** regula el desenfoque del fondo interno (`0–40 px`) y el `backdrop-filter` de cada panel sin perder nitidez en el texto.
+  - **Oscurecimiento del fondo (`0–85 %`):** capa de contraste regulable sobre el fondo/imagen para mantener legible la lectura incluso con fondos claros o cargados.
+  - **Saturación del cristal (`50–200 %`):** realza o suaviza los colores que se filtran tras los paneles traslúcidos.
+- **Paneles redondeados e interfaz moderna:** activados por defecto (`panelRadius` de 16 px y `panelGap` de 8 px). Cada grupo reúne la barra de pestañas píldora y su contenido en una tarjeta limpia con un único contorno; divisores discretos que solo resaltan al redimensionar.
 - Comando **BentoVault: Alternar modo cristal**, al que puedes asignar un atajo.
 
 **Alcance en Linux:** es un efecto de cristal sobre una imagen dentro de Obsidian. No muestra el escritorio ni las aplicaciones detrás de la ventana. [Obsidian no admite oficialmente ventanas translúcidas en Linux](https://obsidian.md/help/settings), y [el desenfoque CSS de Electron solo puede actuar dentro de la ventana](https://www.electronjs.org/docs/latest/tutorial/custom-window-styles). En KDE existen alternativas externas como [Better Blur](https://github.com/taj-ny/kwin-effects-forceblur) junto con opacidad de ventana, que también atenúa texto y controles. No equivale al desenfoque interno regulable de este plugin. BentoVault no modifica reglas ni efectos de KDE, el lanzador o el ejecutable de Obsidian.

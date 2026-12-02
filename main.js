@@ -1,4 +1,4 @@
-/* BentoVault 1.4.0 · GPL-3.0. Archivo generado: node scripts/build.mjs.
+/* BentoVault 1.4.1 · GPL-3.0. Archivo generado: node scripts/build.mjs.
  * Créditos y fuentes: THIRD_PARTY.md, licenses/ y vendor/. */
 const BENTO_MODULE_FACTORIES = { tables: () => (() => { const module = { exports: {} }; const exports = module.exports;
 /*

@@ -19,7 +19,7 @@ const originalCode = await read("vendor/codeblock-customizer/main.js");
 // El módulo conserva su API; los SVG personalizados pasan a vivir en BentoVault.
 const code = originalCode.replaceAll("/plugins/codeblock-customizer/", "/plugins/bentovault/");
 if (code === originalCode) throw new Error("No se encontró la ruta de SVG esperada en el módulo de código.");
-const header = "/* BentoVault 1.4.0 · GPL-3.0. Archivo generado: node scripts/build.mjs.\n * Créditos y fuentes: THIRD_PARTY.md, licenses/ y vendor/. */\n";
+const header = "/* BentoVault 1.4.1 · GPL-3.0. Archivo generado: node scripts/build.mjs.\n * Créditos y fuentes: THIRD_PARTY.md, licenses/ y vendor/. */\n";
 const factories = `const BENTO_MODULE_FACTORIES = { tables: () => ${wrap(tables)}, code: () => ${wrap(code)} };\n`;
 const integration = `const BentoIntegrations = ${wrap(await read("src/integrations.js"))};\n`;
 await writeFile(path.join(root, "main.js"), header + factories + integration + await read("src/bentovault.js"));

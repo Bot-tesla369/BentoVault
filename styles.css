@@ -3341,6 +3341,10 @@ body.bv-bento-code.codeblock-customizer .codeblock-customizer-pre-parent pre {
   border: none !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+  margin: 0 !important; /* el margen va fuera del marco, no dentro */
+}
+body.bv-bento-code.codeblock-customizer .markdown-rendered .codeblock-customizer-pre-parent {
+  margin: 1em 0;
 }
 
 body.bv-bento-code .markdown-source-view.mod-cm6 .HyperMD-codeblock {
@@ -3359,8 +3363,13 @@ body.bv-bento-code .markdown-source-view.mod-cm6 .HyperMD-codeblock-end {
   border-bottom-left-radius: var(--bv-media-radius, 14px);
   border-bottom-right-radius: var(--bv-media-radius, 14px);
 }
+/* El número de línea de Codeblock Customizer es absoluto y con fondo propio:
+   tapaba el marco en las esquinas redondeadas. */
+body.bv-bento-code .markdown-source-view.mod-cm6 .HyperMD-codeblock .cbc-line-num {
+  background: transparent !important;
+}
 
-body.bv-bento-images :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) img:not(.emoji),
+body.bv-bento-images :is(.markdown-rendered, .markdown-preview-view) img:not(.emoji):not(.cm-widgetBuffer),
 body.bv-bento-images .cm-editor .image-embed img,
 body.bv-bento-images .bv-preview-img-mock {
   border-radius: var(--bv-media-radius, 14px) !important;
@@ -3375,7 +3384,7 @@ body.bv-bento-images .internal-embed.image-embed {
   overflow: visible;
 }
 
-body.bv-bento-hover.bv-bento-images :is(.markdown-rendered, .markdown-preview-view, .cm-editor .image-embed) img:not(.emoji):hover,
+body.bv-bento-hover.bv-bento-images :is(.markdown-rendered, .markdown-preview-view, .cm-editor .image-embed) img:not(.emoji):not(.cm-widgetBuffer):hover,
 body.bv-bento-hover.bv-bento-code .markdown-rendered pre:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 36px -14px rgba(var(--bv-image-border-rgb, 255, 23, 68), 0.65), 0 6px 18px rgba(0, 0, 0, 0.36);
@@ -3778,6 +3787,8 @@ input.bv-hex {
 }
 
 .bv-glass-card-preview {
+  align-self: stretch; /* los botones de Obsidian centran: sin esto mide 2 px */
+  width: 100%;
   height: 44px;
   border-radius: 8px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -4202,11 +4213,20 @@ body.bentovault-on.bv-glass :is(.graph-controls, .graph-controls .graph-control-
   background: transparent !important;
   box-shadow: none !important;
 }
+/* Sin marco, la barra de título flota sobre la fila de pestañas: sin desenfoque
+   para no emborronar las pestañas que quedan debajo. */
+body.bentovault-on.bv-glass.is-hidden-frameless .titlebar {
+  backdrop-filter: none !important;
+}
 
 /* ---------- 5. Interfaz moderna minimalista (dock, explorador, pestañas Arc, paleta Raycast, estado) ---------- */
 body.bentovault-on.bv-modern-ui .workspace-ribbon {
   padding: 10px 6px;
   gap: 6px;
+}
+/* Sin marco, el botón de barra lateral ocupa la parte superior de la cinta. */
+body.bentovault-on.bv-modern-ui.is-hidden-frameless:not(.is-fullscreen) .workspace-ribbon.mod-primary:has(> .sidebar-toggle-button) {
+  padding-top: calc(var(--header-height, 40px) + 8px);
 }
 body.bentovault-on.bv-modern-ui .workspace-ribbon .side-dock-ribbon-action {
   width: 36px;
@@ -4313,6 +4333,40 @@ body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab
 body.bentovault-on.bv-modern-ui .workspace-tab-header:hover .workspace-tab-header-inner-close-button,
 body.bentovault-on.bv-modern-ui .workspace-tab-header.is-active .workspace-tab-header-inner-close-button {
   opacity: 0.9;
+}
+/* Píldoras de 30 px centradas verticalmente en la fila de pestañas. */
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header-container-inner {
+  align-items: center;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 4px;
+}
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+  height: 30px;
+  align-self: center;
+}
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header-inner {
+  height: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 6px;
+}
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active .workspace-tab-header-inner-title {
+  color: var(--text-normal);
+  font-weight: 500;
+}
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header-new-tab,
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header-tab-list {
+  align-self: center;
+  margin: 0 !important;
+}
+/* Sin marco: reserva el hueco de minimizar/maximizar/cerrar (Obsidian lo hace
+   con padding, que la regla general de la fila sobrescribe). */
+body.bentovault-on.bv-modern-ui.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container {
+  padding-right: calc(10px + var(--frame-right-space, 0px));
+}
+body.bentovault-on.bv-modern-ui.is-hidden-frameless:not(.is-fullscreen) .workspace-tabs.mod-top-left-space:not(.mod-stacked) > .workspace-tab-header-container {
+  padding-left: calc(10px + var(--frame-left-space, 0px));
 }
 body.bentovault-on.bv-modern-ui .view-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);

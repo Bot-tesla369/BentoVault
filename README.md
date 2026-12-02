@@ -1,6 +1,6 @@
 # BentoVault
 
-Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español y en **v1.4.0** incorpora un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
+Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español y en **v1.4.1** incorpora un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
 
 ## Vista previa de la interfaz
 

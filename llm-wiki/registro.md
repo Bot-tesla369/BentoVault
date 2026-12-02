@@ -2,6 +2,19 @@
 
 Formato: versión · fecha · estado; qué cambió, archivos y verificación. Lo más nuevo arriba.
 
+## 1.4.1 · 2026-12-02
+- Correcciones comprobadas en Obsidian 1.15.1 (Flatpak, Wayland, ventana sin marco, tema Blackbird):
+  - Enlaces en vista previa en vivo con barras rojas a los lados: el marco de imágenes alcanzaba los `<img class="cm-widgetBuffer">` de CodeMirror. El marco se limita a vista de lectura e `.image-embed`.
+  - Pestañas emborronadas: la `.titlebar` sin marco flota sobre la fila de pestañas y el modo cristal le daba `backdrop-filter`. Se quita en `is-hidden-frameless`.
+  - Botones de ventana encima del desplegable de pestañas: `modernUi` sobrescribía el `padding-right` (`--frame-right-space`) de Obsidian. Se restaura (y el izquierdo).
+  - Cinta: el botón de barra lateral tapaba el primer icono; `padding-top` con `--header-height` sin marco.
+  - Pestañas píldora de 30 px centradas, título activo en texto normal y peso 500.
+  - Marco de código en vista previa en vivo: `.cbc-line-num` (absoluto, con fondo) tapaba las esquinas; ahora transparente.
+  - Vista de lectura: el `margin` del `pre` quedaba dentro del marco (franja translúcida y bloques pegados); pasa al contenedor.
+  - Miniaturas de «Fondos integrados» de 2 px de ancho por el `align-items: center` de los botones; ahora ocupan la tarjeta.
+- Archivos: `src/bentovault.css`, generados, versiones, `README.md`, `llm-wiki/`.
+- Verificado: `npm run build`, `npm test`, `npm run check` y comprobación visual por DevTools en el vault real (edición, lectura, panel rápido, 1920×1080 y tamaño real de la ventana).
+
 ## 1.4.0 · 2026-12-01
 - Calibración avanzada de modo transparente / cristal: conmutador `glassMode` (`wallpaper` | `native` con clase `bv-glass-native`), 4 perfiles rápidos (`GLASS_CALIBRATION_PROFILES`: `balanced`, `crystal`, `frosted`, `cinema`), nuevo preset `nebula` ("Nebulosa carmesí") y corrección de sintaxis CSS en `aurora`, transparencia lateral independiente (`sidebarTransparency`), difuminado de paneles independiente (`surfaceBlur`), brillo de fondo (`glassBrightness`), reflejo de borde especular (`glassBorderOpacity`), ajuste (`glassImageFit`) y zoom (`glassImageScale`).
 - Interfaz moderna minimalista (`QuickPanelModal` rediseñado como Estudio de calibración con 5 pestañas píldora, cápsula de acciones en explorador, dock flotante `36x36`, pestañas Arc/Linear con reflejo cristal, botón copiar estilizado en código y atajos tipo keycap en `.prompt`).

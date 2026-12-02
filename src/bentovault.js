@@ -127,9 +127,29 @@ const PALETTES = [
 const GLASS_PRESETS = {
   bento: "Bento geométrico",
   crimson: "AMOLED Carmesí",
+  nebula: "Nebulosa carmesí",
   aurora: "Aurora boreal",
   cyber: "Neón nocturno",
   obsidian: "Grafito sutil",
+};
+
+const GLASS_CALIBRATION_PROFILES = {
+  balanced: {
+    name: "Equilibrado",
+    values: { transparency: 72, sidebarTransparency: 78, blur: 72, surfaceBlur: 55, glassDim: 30, glassSaturation: 125, glassBrightness: 100, glassBorderOpacity: 18 },
+  },
+  crystal: {
+    name: "Cristal puro",
+    values: { transparency: 86, sidebarTransparency: 90, blur: 35, surfaceBlur: 75, glassDim: 18, glassSaturation: 145, glassBrightness: 108, glassBorderOpacity: 28 },
+  },
+  frosted: {
+    name: "Esmerilado",
+    values: { transparency: 58, sidebarTransparency: 66, blur: 90, surfaceBlur: 85, glassDim: 36, glassSaturation: 130, glassBrightness: 98, glassBorderOpacity: 22 },
+  },
+  cinema: {
+    name: "Enfoque nocturno",
+    values: { transparency: 42, sidebarTransparency: 52, blur: 85, surfaceBlur: 50, glassDim: 62, glassSaturation: 110, glassBrightness: 85, glassBorderOpacity: 12 },
+  },
 };
 
 const DEFAULT_SETTINGS = {
@@ -147,12 +167,19 @@ const DEFAULT_SETTINGS = {
   headingSizes: [1.802, 1.602, 1.424, 1.266, 1.125, 1.0],
 
   glass: false,
+  glassMode: "wallpaper", // wallpaper | native
   transparency: 72,
+  sidebarTransparency: 78,
   blur: 72,
+  surfaceBlur: 55,
   glassDim: 30,
   glassSaturation: 125,
+  glassBrightness: 100,
+  glassBorderOpacity: 18,
   glassPreset: "bento",
   glassImage: "",
+  glassImageFit: "cover", // cover | contain | center
+  glassImageScale: 106,
   modernUi: true,
   roundedPanels: true,
   panelRadius: 16,
@@ -271,11 +298,18 @@ function sanitizeTheme(src) {
     headingWeight: num(o.headingWeight, d.headingWeight, 100, 900),
     headingSizes: d.headingSizes.map((def, i) => num(hs[i], def, 0.6, 4)),
     glass: typeof o.glass === "boolean" ? o.glass : d.glass,
+    glassMode: ["wallpaper", "native"].includes(o.glassMode) ? o.glassMode : d.glassMode,
     transparency: num(o.transparency, d.transparency, 0, 100),
+    sidebarTransparency: num(o.sidebarTransparency, d.sidebarTransparency, 0, 100),
     blur: num(o.blur, d.blur, 0, 100),
+    surfaceBlur: num(o.surfaceBlur, d.surfaceBlur, 0, 100),
     glassDim: num(o.glassDim, d.glassDim, 0, 90),
     glassSaturation: num(o.glassSaturation, d.glassSaturation, 80, 200),
+    glassBrightness: num(o.glassBrightness, d.glassBrightness, 50, 150),
+    glassBorderOpacity: num(o.glassBorderOpacity, d.glassBorderOpacity, 0, 100),
     glassPreset: Object.prototype.hasOwnProperty.call(GLASS_PRESETS, o.glassPreset) ? o.glassPreset : d.glassPreset,
+    glassImageFit: ["cover", "contain", "center"].includes(o.glassImageFit) ? o.glassImageFit : d.glassImageFit,
+    glassImageScale: num(o.glassImageScale, d.glassImageScale, 100, 150),
     modernUi: typeof o.modernUi === "boolean" ? o.modernUi : d.modernUi,
     roundedPanels: typeof o.roundedPanels === "boolean" ? o.roundedPanels : d.roundedPanels,
     panelRadius: num(o.panelRadius, d.panelRadius, 0, 40),
@@ -449,11 +483,15 @@ function buildVars(s) {
     "--bv-sidebar": c.sidebar,
     "--bv-glass-primary": rgba(c.bgPrimary, 1 - s.transparency / 100),
     "--bv-glass-secondary": rgba(c.bgSecondary, 1 - s.transparency / 100),
-    "--bv-glass-sidebar": rgba(c.sidebar, 1 - s.transparency / 100),
+    "--bv-glass-sidebar": rgba(c.sidebar, 1 - s.sidebarTransparency / 100),
     "--bv-glass-blur": (s.blur * 0.4) + "px",
-    "--bv-glass-surface-blur": Math.round(s.blur * 0.22) + "px",
+    "--bv-glass-surface-blur": Math.round(s.surfaceBlur * 0.36) + "px",
     "--bv-glass-dim": rgba("#000000", s.glassDim / 100),
     "--bv-glass-saturate": s.glassSaturation + "%",
+    "--bv-glass-brightness": s.glassBrightness + "%",
+    "--bv-glass-border": rgba(lightBg ? "#000000" : "#ffffff", (s.glassBorderOpacity / 100) * 0.45),
+    "--bv-glass-scale": (s.glassImageScale / 100).toFixed(2),
+    "--bv-glass-fit": s.glassImageFit === "contain" ? "contain" : s.glassImageFit === "center" ? "auto" : "cover",
     "--bv-panel-radius": s.panelRadius + "px",
     "--bv-panel-gap": s.panelGap + "px",
     "--bv-media-radius": s.mediaRadius + "px",
@@ -641,7 +679,7 @@ class BentoVaultPlugin extends Plugin {
     if (!written || !doc.body) return;
     writeVars(doc.body, written, {});
     doc.body.classList.remove("bentovault-on");
-    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-rounded-panels", "bv-modern-ui");
+    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-glass-native", "bv-rounded-panels", "bv-modern-ui");
     doc.querySelector("[data-bv-glass-background]")?.remove();
     for (const cls of Object.values(BODY_CLASSES)) doc.body.classList.remove(cls);
   }
@@ -657,11 +695,13 @@ class BentoVaultPlugin extends Plugin {
         continue;
       }
       const active = scopeMatches(s.scope, body);
+      const glassNative = active && s.glass && s.glassMode === "native";
       body.classList.toggle("bentovault-on", active);
       body.classList.toggle("bv-glass", active && s.glass);
+      body.classList.toggle("bv-glass-native", glassNative);
       body.classList.toggle("bv-rounded-panels", active && s.roundedPanels);
       body.classList.toggle("bv-modern-ui", active && s.modernUi);
-      this.syncGlassBackground(doc, active && s.glass);
+      this.syncGlassBackground(doc, active && s.glass && !glassNative);
       body.classList.toggle("bv-table-design", active && s.tableDesign);
       body.classList.toggle("bv-table-stripes", active && s.tableStripes);
       for (const [k, cls] of Object.entries(BODY_CLASSES)) body.classList.toggle(cls, !!s.bento[k]);
@@ -858,30 +898,94 @@ function toggleSetting(plugin, container, name, desc, get, setv, after) {
     );
 }
 
-function renderGlassSettings(plugin, container) {
-  new Setting(container).setName("🪟 Cristal, transparencia e interfaz moderna").setHeading();
+function renderChipRow(container, label, items, activeKey, onPick) {
+  const row = container.createDiv({ cls: "bv-chip-group" });
+  if (label) row.createDiv({ cls: "bv-chip-label", text: label });
+  const list = row.createDiv({ cls: "bv-chip-row" });
+  for (const [key, text] of items) {
+    const btn = list.createEl("button", {
+      cls: "bv-chip" + (key === activeKey ? " is-active" : ""),
+      text,
+      attr: { type: "button" },
+    });
+    btn.addEventListener("click", () => onPick(key));
+  }
+  return row;
+}
+
+function renderGlassSettings(plugin, container, onRefresh) {
+  const s = plugin.settings;
+  const refresh = () => { if (onRefresh) onRefresh(); };
+  new Setting(container).setName("🪟 Cristal, transparencia calibrable e interfaz moderna").setHeading();
   container.createDiv({ cls: "bv-section-desc", text:
-    "El modo transparente/cristal proyecta un fondo interno difuminado (con imagen propia o tema integrado) y paneles translúcidos configurables sin perder nitidez en el texto. En Linux, Obsidian no admite transparencia nativa hacia el escritorio." });
-  toggleSetting(plugin, container, "Interfaz moderna minimalista", "Cinta flotante, explorador de archivos con indicador activo, pestañas píldora, paleta flotante y barra de estado moderna.",
-    () => plugin.settings.modernUi, v => { plugin.settings.modernUi = v; });
-  toggleSetting(plugin, container, "Modo transparente / cristal", "Compatible con AMOLED. Activa fondos translúcidos y difuminados en paneles, cinta, pestañas y tarjetas.",
-    () => plugin.settings.glass, v => { plugin.settings.glass = v; });
-  sliderSetting(plugin, container, "Transparencia", "0 % = paneles opacos · 100 % = sin relleno. El texto y los controles conservan su opacidad.",
-    () => plugin.settings.transparency, v => { plugin.settings.transparency = v; }, 0, 100, 1, v => v + " %");
-  sliderSetting(plugin, container, "Difuminado (desenfoque)", "0 = fondo nítido · 100 = desenfoque máximo (40 px). Solo afecta al fondo y cristal.",
-    () => plugin.settings.blur, v => { plugin.settings.blur = v; }, 0, 100, 1, v => v + " %");
-  sliderSetting(plugin, container, "Oscurecimiento del fondo", "Atenúa la imagen tras los paneles para mejorar la lectura.",
-    () => plugin.settings.glassDim, v => { plugin.settings.glassDim = v; }, 0, 90, 5, v => v + " %");
-  sliderSetting(plugin, container, "Saturación del cristal", "Realza los colores detrás de los paneles esmerilados.",
-    () => plugin.settings.glassSaturation, v => { plugin.settings.glassSaturation = v; }, 80, 200, 5, v => v + " %");
-  new Setting(container)
-    .setName("Fondo integrado (sin imagen)")
-    .setDesc("Se muestra cuando no hay una imagen local seleccionada.")
-    .addDropdown((d) =>
-      d.addOptions(GLASS_PRESETS)
-        .setValue(plugin.settings.glassPreset)
-        .onChange((v) => { plugin.settings.glassPreset = v; plugin.applyAndSave(); })
-    );
+    "Calibra transparencia independiente para notas y barra lateral, difuminado esmerilado, brillo, saturación y reflejo de borde. Carga una imagen o GIF propio o activa transparencia nativa de ventana." });
+
+  toggleSetting(plugin, container, "Interfaz moderna minimalista", "Cinta flotante tipo dock, explorador con cápsula superior, pestañas píldora, paleta flotante y barra de estado moderna.",
+    () => s.modernUi, v => { s.modernUi = v; }, refresh);
+  toggleSetting(plugin, container, "Modo transparente / cristal", "Compatible con AMOLED. Habilita paneles translúcidos y capas difuminadas calibrables.",
+    () => s.glass, v => { s.glass = v; }, refresh);
+
+  renderChipRow(
+    container,
+    "Modo de transparencia",
+    [
+      ["wallpaper", "Wallpaper / imagen interna"],
+      ["native", "Transparencia nativa de ventana"],
+    ],
+    s.glassMode,
+    (mode) => {
+      s.glassMode = mode;
+      s.glass = true;
+      plugin.applyAndSave();
+      refresh();
+    }
+  );
+  if (s.glassMode === "native") {
+    container.createDiv({
+      cls: "bv-section-desc bv-inline-note",
+      text: "En modo nativo se retira el fondo interno para dejar pasar el compositor/ventana transparente (útil en Hyprland, KDE/KWin con reglas de opacidad, macOS o Windows; en GNOME/X11 Electron suele mostrar el fondo del escritorio si el compositor no habilita alfa).",
+    });
+  }
+
+  renderChipRow(
+    container,
+    "Perfiles de calibración rápida",
+    Object.entries(GLASS_CALIBRATION_PROFILES).map(([id, p]) => [id, p.name]),
+    Object.entries(GLASS_CALIBRATION_PROFILES).find(([, p]) =>
+      Object.entries(p.values).every(([k, val]) => s[k] === val)
+    )?.[0] || "",
+    (id) => {
+      const profile = GLASS_CALIBRATION_PROFILES[id];
+      if (!profile) return;
+      Object.assign(s, profile.values);
+      s.glass = true;
+      plugin.applyAndSave();
+      refresh();
+    }
+  );
+
+  // Selector visual de fondos integrados
+  const presetHeader = container.createDiv({ cls: "bv-chip-label", text: "Fondos integrados (cuando no hay imagen local)" });
+  void presetHeader;
+  const grid = container.createDiv({ cls: "bv-glass-grid" });
+  for (const [id, name] of Object.entries(GLASS_PRESETS)) {
+    const card = grid.createEl("button", {
+      cls: "bv-glass-card" + (!s.glassImage && s.glassPreset === id ? " is-active" : ""),
+      attr: { type: "button", "aria-label": name },
+    });
+    const thumb = card.createDiv({ cls: "bv-glass-card-preview" });
+    thumb.setAttribute("data-bv-glass-preset", id);
+    card.createDiv({ cls: "bv-glass-card-name", text: name });
+    card.addEventListener("click", () => {
+      s.glassPreset = id;
+      s.glassImage = "";
+      s.glassMode = "wallpaper";
+      s.glass = true;
+      plugin.applyAndSave();
+      refresh();
+    });
+  }
+
   const input = container.createEl("input", { cls: "bv-file-input", attr: { type: "file", accept: "image/png,image/jpeg,image/webp,image/gif" } });
   input.addEventListener("change", async () => {
     const file = input.files?.[0];
@@ -897,30 +1001,71 @@ function renderGlassSettings(plugin, container) {
       // Valida también la decodificación, no solo el MIME declarado por el archivo.
       const bitmap = await createImageBitmap(file);
       bitmap.close();
-      plugin.settings.glassImage = sanitizeSettings({ glassImage: image }).glassImage;
+      s.glassImage = sanitizeSettings({ glassImage: image }).glassImage;
+      s.glass = true;
+      s.glassMode = "wallpaper";
       plugin.applyAndSave();
-      new Notice("Fondo local guardado. Activa el modo transparente/cristal para verlo.");
+      new Notice("Fondo local guardado y modo cristal activado.");
+      refresh();
     } catch (error) {
       console.error("BentoVault: no se pudo cargar el fondo", error);
       new Notice("No se pudo leer la imagen. Prueba con otro PNG, JPEG, WebP o GIF.");
     }
   });
-  const imgSetting = new Setting(container).setName("Imagen de fondo local")
-    .setDesc("PNG, JPEG, WebP o GIF, hasta 3 MiB. Se guarda en data.json; no se sube a Internet ni se incluye en los presets.")
-    .addButton(b => b.setButtonText("Elegir imagen…").onClick(() => input.click()))
-    .addButton(b => b.setButtonText("Usar fondo integrado").onClick(() => {
-      plugin.settings.glassImage = "";
+
+  const imgBox = container.createDiv({ cls: "bv-glass-upload-box" });
+  const uploadPreview = imgBox.createDiv({ cls: "bv-glass-upload-preview" });
+  if (s.glassImage) {
+    uploadPreview.style.backgroundImage = `url("${s.glassImage}")`;
+  } else {
+    uploadPreview.setAttribute("data-bv-glass-preset", s.glassPreset || "bento");
+  }
+  const imgSetting = new Setting(imgBox)
+    .setName("Imagen o GIF de fondo local")
+    .setDesc("PNG, JPEG, WebP o GIF (máx. 3 MiB). Se activa al cargarla y se guarda solo en tu equipo.")
+    .addButton(b => b.setButtonText("Cargar imagen…").setCta().onClick(() => input.click()))
+    .addButton(b => b.setButtonText("Quitar imagen").onClick(() => {
+      s.glassImage = "";
       plugin.applyAndSave();
-      if (thumb) thumb.style.backgroundImage = "";
+      refresh();
     }));
-  const thumb = imgSetting.controlEl.createDiv({ cls: "bv-glass-thumb" });
-  if (plugin.settings.glassImage) thumb.style.backgroundImage = `url("${plugin.settings.glassImage}")`;
+  void imgSetting;
+
+  // Calibración fina
+  sliderSetting(plugin, container, "Transparencia de notas", "0 % = paneles opacos · 100 % = fondo completamente visible tras el editor.",
+    () => s.transparency, v => { s.transparency = v; }, 0, 100, 1, v => v + " %");
+  sliderSetting(plugin, container, "Transparencia lateral y cinta", "Calibra por separado la transparencia del explorador, pestañas y cinta.",
+    () => s.sidebarTransparency, v => { s.sidebarTransparency = v; }, 0, 100, 1, v => v + " %");
+  sliderSetting(plugin, container, "Difuminado de fondo", "0 = imagen nítida · 100 = desenfoque intenso (40 px) de la imagen trasera.",
+    () => s.blur, v => { s.blur = v; }, 0, 100, 1, v => v + " %");
+  sliderSetting(plugin, container, "Difuminado de paneles (cristal)", "Intensidad del backdrop-filter esmerilado sobre paneles, pestañas y cinta.",
+    () => s.surfaceBlur, v => { s.surfaceBlur = v; }, 0, 100, 1, v => v + " %");
+  sliderSetting(plugin, container, "Oscurecimiento del fondo", "Capa oscura regulable tras las notas para mantener alto contraste de lectura.",
+    () => s.glassDim, v => { s.glassDim = v; }, 0, 90, 2, v => v + " %");
+  sliderSetting(plugin, container, "Saturación del cristal", "Realza o suaviza los colores filtrados tras los paneles esmerilados.",
+    () => s.glassSaturation, v => { s.glassSaturation = v; }, 80, 200, 5, v => v + " %");
+  sliderSetting(plugin, container, "Brillo del fondo", "Ajusta la luminosidad de la imagen o tema de fondo sin tocar el texto.",
+    () => s.glassBrightness, v => { s.glassBrightness = v; }, 50, 150, 5, v => v + " %");
+  sliderSetting(plugin, container, "Reflejo de borde cristal", "Brillo superior sutil estilo vidrio en paneles flotantes y tarjetas.",
+    () => s.glassBorderOpacity, v => { s.glassBorderOpacity = v; }, 0, 100, 2, v => v + " %");
+
+  new Setting(container)
+    .setName("Ajuste de la imagen de fondo")
+    .setDesc("Cómo se adapta el wallpaper o GIF local al tamaño de la ventana.")
+    .addDropdown((d) =>
+      d.addOptions({ cover: "Cubrir pantalla", contain: "Ajustar sin recortar", center: "Tamaño original centrado" })
+        .setValue(s.glassImageFit)
+        .onChange((v) => { s.glassImageFit = v; plugin.applyAndSave(); })
+    );
+  sliderSetting(plugin, container, "Zoom de fondo (evita bordes)", "Escala ligera para que el difuminado no muestre halos en las esquinas.",
+    () => s.glassImageScale, v => { s.glassImageScale = v; }, 100, 150, 1, v => v + " %");
+
   toggleSetting(plugin, container, "Paneles redondeados", "Enmarca notas, gráfica, explorador de archivos, cinta y pestañas como tarjetas.",
-    () => plugin.settings.roundedPanels, v => { plugin.settings.roundedPanels = v; });
+    () => s.roundedPanels, v => { s.roundedPanels = v; }, refresh);
   sliderSetting(plugin, container, "Radio de paneles", "Independiente del radio de tarjetas, bloques de código e imágenes.",
-    () => plugin.settings.panelRadius, v => { plugin.settings.panelRadius = v; }, 0, 40, 1, v => v + " px");
+    () => s.panelRadius, v => { s.panelRadius = v; }, 0, 40, 1, v => v + " px");
   sliderSetting(plugin, container, "Separación entre paneles", "Espacio limpio entre explorador, cinta y grupos de pestañas.",
-    () => plugin.settings.panelGap, v => { plugin.settings.panelGap = v; }, 0, 20, 1, v => v + " px");
+    () => s.panelGap, v => { s.panelGap = v; }, 0, 20, 1, v => v + " px");
 }
 
 function renderSwatches(plugin, container, onApply) {
@@ -943,6 +1088,10 @@ function renderSwatches(plugin, container, onApply) {
 
 function renderPreview(container) {
   const pv = container.createDiv({ cls: "bv-preview markdown-rendered" });
+  const bar = pv.createDiv({ cls: "bv-preview-windowbar" });
+  bar.createSpan({ cls: "bv-preview-tab is-active", text: "Arquitectura Bento" });
+  bar.createSpan({ cls: "bv-preview-tab", text: "Calibración cristal" });
+  bar.createSpan({ cls: "bv-preview-pill", text: "v1.4" });
   for (let i = 1; i <= 6; i++) pv.createEl("h" + i, { text: `Título H${i}` });
   const p = pv.createEl("p");
   p.appendText("Texto normal con un ");
@@ -1021,10 +1170,11 @@ class QuickPanelModal extends Modal {
   constructor(app, plugin) {
     super(app);
     this.plugin = plugin;
+    this.activeTab = "glass";
   }
   onOpen() {
     this.modalEl.addClass("bv-quick-modal");
-    this.titleEl.setText("BentoVault · Panel rápido");
+    this.titleEl.setText("BentoVault 1.4 · Estudio de calibración");
     this.render();
   }
   onClose() {
@@ -1035,50 +1185,88 @@ class QuickPanelModal extends Modal {
     const s = pl.settings;
     const scroll = this.controls ? this.controls.scrollTop : 0;
     this.contentEl.empty();
+
+    const tabs = [
+      ["glass", "🪟 Cristal"],
+      ["ui", "✨ Interfaz"],
+      ["colors", "🎨 Colores"],
+      ["bento", "🧱 Bento y marcos"],
+      ["presets", "💾 Presets"],
+    ];
+    const tabBar = this.contentEl.createDiv({ cls: "bv-tabs" });
+    for (const [id, label] of tabs) {
+      const btn = tabBar.createEl("button", {
+        cls: "bv-tab-btn" + (this.activeTab === id ? " is-active" : ""),
+        text: label,
+        attr: { type: "button" },
+      });
+      btn.addEventListener("click", () => {
+        this.activeTab = id;
+        this.render();
+      });
+    }
+
     const wrap = this.contentEl.createDiv({ cls: "bv-quick" });
     const ctl = (this.controls = wrap.createDiv({ cls: "bv-quick-controls" }));
     const pvCol = wrap.createDiv({ cls: "bv-quick-preview" });
 
-    toggleSetting(pl, ctl, "Estilos activos", "", () => pl.settings.enabled, (v) => (pl.settings.enabled = v));
-    toggleSetting(pl, ctl, "Modo AMOLED", "Negro puro en fondos y paneles.", () => pl.settings.amoled, (v) => (pl.settings.amoled = v), () => this.render());
+    toggleSetting(pl, ctl, "Estilos activos", "", () => s.enabled, (v) => (s.enabled = v), () => this.render());
+    toggleSetting(pl, ctl, "Modo AMOLED", "Negro puro en fondos y paneles.", () => s.amoled, (v) => (s.amoled = v), () => this.render());
 
-    renderGlassSettings(pl, ctl);
-
-    new Setting(ctl).setName("Paletas").setHeading();
-    renderSwatches(pl, ctl, () => this.render());
-
-    new Setting(ctl).setName("Colores clave").setHeading();
-    for (const k of ["accent", "bgPrimary", "bgSecondary", "text", "link", "sidebar"]) colorSetting(pl, ctl, k);
-    new Setting(ctl)
-      .setName("Títulos H1–H6")
-      .setDesc("Generar a partir del acento.")
-      .addButton((b) => b.setButtonText("Degradado").onClick(() => { pl.headingsFromAccent("gradient"); this.render(); }))
-      .addButton((b) => b.setButtonText("Igual al acento").onClick(() => { pl.headingsFromAccent("flat"); this.render(); }));
-
-    new Setting(ctl).setName("Forma, código e imágenes").setHeading();
-    sliderSetting(pl, ctl, "Radio de bordes", "", () => pl.settings.radius, (v) => (pl.settings.radius = v), 0, 24, 1, (v) => v + "px");
-    sliderSetting(pl, ctl, "Radio de tarjetas", "", () => pl.settings.cardRadius, (v) => (pl.settings.cardRadius = v), 0, 32, 1, (v) => v + "px");
-    sliderSetting(pl, ctl, "Radio en código e imágenes", "", () => pl.settings.mediaRadius, (v) => (pl.settings.mediaRadius = v), 0, 32, 1, (v) => v + "px");
-    sliderSetting(pl, ctl, "Brillo de tarjetas", "", () => pl.settings.glow, (v) => (pl.settings.glow = v), 0, 1, 0.05, (v) => Math.round(v * 100) + "%");
-    toggleSetting(pl, ctl, "Callouts como tarjetas bento", "", () => pl.settings.bento.callouts, (v) => (pl.settings.bento.callouts = v));
-    toggleSetting(pl, ctl, "Bloques de código con marco", "", () => pl.settings.bento.code, (v) => (pl.settings.bento.code = v));
-    toggleSetting(pl, ctl, "Imágenes con marco redondeado", "", () => pl.settings.bento.images, (v) => (pl.settings.bento.images = v));
-
-    const names = Object.keys(s.presets);
-    if (names.length) {
-      new Setting(ctl).setName("Presets").setHeading();
-      let chosen = names[0];
+    if (this.activeTab === "glass") {
+      renderGlassSettings(pl, ctl, () => this.render());
+    } else if (this.activeTab === "ui") {
+      new Setting(ctl).setName("✨ Interfaz minimalista moderna").setHeading();
+      toggleSetting(pl, ctl, "Interfaz moderna minimalista", "Cinta dock flotante, explorador pill, pestañas modernas, paleta Raycast y barra de estado.",
+        () => s.modernUi, (v) => (s.modernUi = v), () => this.render());
+      toggleSetting(pl, ctl, "Paneles redondeados", "", () => s.roundedPanels, (v) => (s.roundedPanels = v), () => this.render());
+      sliderSetting(pl, ctl, "Radio de paneles", "", () => s.panelRadius, (v) => (s.panelRadius = v), 0, 40, 1, (v) => v + " px");
+      sliderSetting(pl, ctl, "Separación entre paneles", "", () => s.panelGap, (v) => (s.panelGap = v), 0, 20, 1, (v) => v + " px");
+      sliderSetting(pl, ctl, "Radio de bordes (botones y campos)", "", () => s.radius, (v) => (s.radius = v), 0, 24, 1, (v) => v + " px");
+      sliderSetting(pl, ctl, "Opacidad de texto atenuado", "", () => s.mutedOpacity, (v) => (s.mutedOpacity = v), 0.2, 1, 0.01, (v) => Math.round(v * 100) + "%");
+    } else if (this.activeTab === "colors") {
+      new Setting(ctl).setName("Paletas").setHeading();
+      renderSwatches(pl, ctl, () => this.render());
+      new Setting(ctl).setName("Colores clave").setHeading();
+      for (const k of ["accent", "bgPrimary", "bgSecondary", "text", "link", "sidebar", "codeBorder", "imageBorder"]) {
+        colorSetting(pl, ctl, k);
+      }
       new Setting(ctl)
-        .setName("Cargar preset")
-        .addDropdown((d) => {
-          for (const n of names) d.addOption(n, n);
-          d.setValue(chosen).onChange((v) => (chosen = v));
-        })
-        .addButton((b) => b.setButtonText("Cargar").setCta().onClick(() => {
-          pl.loadTheme(pl.settings.presets[chosen]);
-          new Notice(`Preset «${chosen}» cargado.`);
-          this.render();
-        }));
+        .setName("Títulos H1–H6")
+        .setDesc("Generar a partir del acento.")
+        .addButton((b) => b.setButtonText("Degradado").onClick(() => { pl.headingsFromAccent("gradient"); this.render(); }))
+        .addButton((b) => b.setButtonText("Igual al acento").onClick(() => { pl.headingsFromAccent("flat"); this.render(); }));
+    } else if (this.activeTab === "bento") {
+      new Setting(ctl).setName("🧱 Código, imágenes y tarjetas bento").setHeading();
+      toggleSetting(pl, ctl, "Callouts como tarjetas bento", "", () => s.bento.callouts, (v) => (s.bento.callouts = v));
+      toggleSetting(pl, ctl, "Bloques de código con marco", "", () => s.bento.code, (v) => (s.bento.code = v));
+      toggleSetting(pl, ctl, "Imágenes con marco redondeado", "", () => s.bento.images, (v) => (s.bento.images = v));
+      toggleSetting(pl, ctl, "Citas en lectura", "", () => s.bento.quotes, (v) => (s.bento.quotes = v));
+      toggleSetting(pl, ctl, "Elevar tarjetas al pasar el ratón", "", () => s.bento.hover, (v) => (s.bento.hover = v));
+      sliderSetting(pl, ctl, "Radio de tarjetas", "", () => s.cardRadius, (v) => (s.cardRadius = v), 0, 32, 1, (v) => v + " px");
+      sliderSetting(pl, ctl, "Radio en código e imágenes", "", () => s.mediaRadius, (v) => (s.mediaRadius = v), 0, 32, 1, (v) => v + " px");
+      sliderSetting(pl, ctl, "Grosor de marco de código", "", () => s.codeBorderWidth, (v) => (s.codeBorderWidth = v), 0, 4, 0.5, (v) => v + " px");
+      sliderSetting(pl, ctl, "Grosor de marco de imágenes", "", () => s.imageBorderWidth, (v) => (s.imageBorderWidth = v), 0, 4, 0.5, (v) => v + " px");
+      sliderSetting(pl, ctl, "Brillo de tarjetas", "", () => s.glow, (v) => (s.glow = v), 0, 1, 0.05, (v) => Math.round(v * 100) + "%");
+    } else if (this.activeTab === "presets") {
+      new Setting(ctl).setName("💾 Presets guardados").setHeading();
+      const names = Object.keys(s.presets);
+      if (names.length) {
+        let chosen = names[0];
+        new Setting(ctl)
+          .setName("Cargar preset")
+          .addDropdown((d) => {
+            for (const n of names) d.addOption(n, n);
+            d.setValue(chosen).onChange((v) => (chosen = v));
+          })
+          .addButton((b) => b.setButtonText("Cargar").setCta().onClick(() => {
+            pl.loadTheme(pl.settings.presets[chosen]);
+            new Notice(`Preset «${chosen}» cargado.`);
+            this.render();
+          }));
+      } else {
+        ctl.createDiv({ cls: "bv-section-desc", text: "Guarda o importa presets desde Ajustes completos para verlos aquí." });
+      }
     }
 
     const btns = ctl.createDiv({ cls: "bv-quick-buttons" });
@@ -1160,7 +1348,7 @@ class BentoVaultSettingTab extends PluginSettingTab {
       );
     toggleSetting(pl, el, "Modo AMOLED", "Negro puro (#000) en fondos, barra lateral, código y citas.", () => s.amoled, (v) => (s.amoled = v), () => this.refresh());
 
-    renderGlassSettings(pl, el);
+    renderGlassSettings(pl, el, () => this.refresh());
 
     /* --- Paletas --- */
     new Setting(el).setName("Paletas predefinidas").setHeading();
@@ -1323,4 +1511,4 @@ class BentoVaultSettingTab extends PluginSettingTab {
 
 module.exports = BentoVaultPlugin;
 // Exportado para pruebas fuera de Obsidian (no afecta al plugin).
-module.exports._internals = { buildVars, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, makeColors, normHex };
+module.exports._internals = { buildVars, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, GLASS_PRESETS, GLASS_CALIBRATION_PROFILES, makeColors, normHex };

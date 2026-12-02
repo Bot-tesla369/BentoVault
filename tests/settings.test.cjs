@@ -182,3 +182,67 @@ test('activa marcos rojos redondeados en código e imágenes, interfaz moderna y
  assert.equal(docWrap.classes.has('bv-bento-code'), false);
  assert.equal(docWrap.classes.has('bv-bento-images'), false);
 });
+
+test('soporta calibración avanzada de cristal 1.4.0 y modo transparente nativo', () => {
+ const defaults = sanitizeSettings({});
+ assert.equal(defaults.glassMode, 'wallpaper');
+ assert.equal(defaults.sidebarTransparency, 78);
+ assert.equal(defaults.surfaceBlur, 55);
+ assert.equal(defaults.glassBorderOpacity, 18);
+ assert.equal(defaults.glassBrightness, 100);
+ assert.equal(defaults.glassImageFit, 'cover');
+ assert.equal(defaults.glassImageScale, 106);
+
+ const clamped = sanitizeSettings({
+  glassMode: 'otro',
+  sidebarTransparency: 200,
+  surfaceBlur: -10,
+  glassBorderOpacity: 999,
+  glassBrightness: 25,
+  glassImageFit: 'stretch',
+  glassImageScale: 500,
+  glassPreset: 'nebula',
+ });
+ assert.equal(clamped.glassMode, 'wallpaper');
+ assert.equal(clamped.sidebarTransparency, 100);
+ assert.equal(clamped.surfaceBlur, 0);
+ assert.equal(clamped.glassBorderOpacity, 100);
+ assert.equal(clamped.glassBrightness, 50);
+ assert.equal(clamped.glassImageFit, 'cover');
+ assert.equal(clamped.glassImageScale, 150);
+ assert.equal(clamped.glassPreset, 'nebula');
+
+ const nativeVars = buildVars(sanitizeSettings({
+  glassMode: 'native',
+  sidebarTransparency: 90,
+  surfaceBlur: 50,
+  glassBrightness: 110,
+  glassBorderOpacity: 50,
+  glassImageFit: 'contain',
+  glassImageScale: 120,
+ }));
+ assert.equal(nativeVars['--bv-glass-sidebar'], 'rgba(0, 0, 0, 0.1)');
+ assert.equal(nativeVars['--bv-glass-surface-blur'], '18px');
+ assert.equal(nativeVars['--bv-glass-brightness'], '110%');
+ assert.equal(nativeVars['--bv-glass-scale'], '1.20');
+ assert.equal(nativeVars['--bv-glass-fit'], 'contain');
+ assert.match(nativeVars['--bv-glass-border'], /^rgba\(255, 255, 255, /);
+
+ const plugin = new Plugin();
+ const docWrap = fakeDoc();
+ plugin.docs = new Map([[docWrap.doc, new Map()]]);
+ plugin.settings = sanitizeSettings({ glass: true, glassMode: 'native', glassPreset: 'nebula' });
+ plugin.applyStyles();
+ assert.ok(docWrap.classes.has('bv-glass'));
+ assert.ok(docWrap.classes.has('bv-glass-native'));
+ assert.equal(docWrap.doc.background, null, 'en modo nativo no inyecta capa de fondo interna');
+
+ plugin.settings.glassMode = 'wallpaper';
+ plugin.applyStyles();
+ assert.equal(docWrap.classes.has('bv-glass-native'), false);
+ assert.ok(docWrap.doc.background, 'en modo wallpaper vuelve a crear la capa interna');
+
+ plugin.onunload();
+ assert.equal(docWrap.doc.background, null);
+ assert.equal(docWrap.classes.has('bv-glass-native'), false);
+});

@@ -94,6 +94,14 @@ body.bv-bento-hover.bv-bento-code .markdown-rendered pre:hover {
   transform: translateY(-2px);
   box-shadow: 0 16px 36px -14px rgba(var(--bv-image-border-rgb, 255, 23, 68), 0.65), 0 6px 18px rgba(0, 0, 0, 0.36);
 }
+body.bv-bento-code .markdown-rendered pre > button.copy-code-button {
+  border-radius: 9px;
+  border: 1px solid rgba(var(--bv-code-border-rgb, 255, 23, 68), 0.35);
+  background: rgba(var(--bv-code-border-rgb, 255, 23, 68), 0.12);
+  color: var(--bv-code-border, var(--interactive-accent));
+  font-size: 11px;
+  padding: 3px 8px;
+}
 
 body.bv-bento-tables .markdown-rendered table {
   border-collapse: separate;
@@ -337,6 +345,191 @@ input.bv-hex {
   margin: 0.6em 0;
 }
 
+.bv-preview-windowbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--background-modifier-border);
+  font-family: var(--font-interface);
+  font-size: 11.5px;
+}
+
+.bv-preview-tab {
+  padding: 4px 10px;
+  border-radius: 9px;
+  color: var(--text-muted);
+}
+
+.bv-preview-tab.is-active {
+  color: var(--text-normal);
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.42);
+}
+
+.bv-preview-pill {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+  color: var(--interactive-accent);
+  font-weight: 600;
+}
+
+/* Estudio rápido con pestañas, chips y tarjetas de cristal */
+.bv-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: var(--background-secondary);
+  border: 1px solid var(--background-modifier-border);
+}
+
+.bv-tab-btn {
+  flex: 1 1 auto;
+  padding: 7px 12px;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.bv-tab-btn:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover) !important;
+}
+
+.bv-tab-btn.is-active {
+  color: var(--text-normal);
+  font-weight: 600;
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.16) !important;
+  border-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.48) !important;
+}
+
+.bv-chip-group {
+  margin: 10px 0 12px;
+}
+
+.bv-chip-label {
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+  color: var(--text-normal);
+  margin-bottom: 6px;
+}
+
+.bv-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bv-chip {
+  padding: 6px 12px;
+  border-radius: 999px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-secondary) !important;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.bv-chip:hover {
+  color: var(--text-normal);
+  border-color: var(--background-modifier-border-hover) !important;
+}
+
+.bv-chip.is-active {
+  color: var(--text-normal);
+  font-weight: 600;
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.18) !important;
+  border-color: var(--interactive-accent) !important;
+}
+
+.bv-inline-note {
+  margin-top: -4px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--bv-accent-rgb, 255, 23, 68), 0.35);
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.08);
+}
+
+.bv-glass-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 6px 0 12px;
+}
+
+.bv-glass-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  height: auto;
+  border-radius: 12px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  background: var(--background-secondary) !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+
+.bv-glass-card.is-active {
+  border-color: var(--interactive-accent) !important;
+  box-shadow: 0 0 0 1px var(--interactive-accent) !important;
+}
+
+.bv-glass-card-preview {
+  height: 44px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.bv-glass-card-name {
+  font-size: 11.5px;
+  color: var(--text-normal);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bv-glass-upload-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  margin: 8px 0 10px;
+  border-radius: 14px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+}
+
+.bv-glass-upload-box .setting-item {
+  border-top: 0 !important;
+  padding: 2px 0 0 !important;
+}
+
+.bv-glass-upload-preview {
+  height: 74px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background-size: cover;
+  background-position: center;
+}
+
 .bv-preview-img-mock {
   display: grid;
   place-items: center;
@@ -526,48 +719,63 @@ body.bentovault-on:is(.theme-dark, .theme-light) .markdown-rendered blockquote {
   background-color: var(--blockquote-background-color);
 }
 
-/* 🪟 Cristal: fondo interno difuminado, sin reducir la opacidad del texto.
-   No usa opacity sobre la ventana ni promete transparencia nativa en Linux. */
-body.bentovault-on.bv-glass > [data-bv-glass-background] {
-  position: fixed;
-  inset: -80px;
-  z-index: 0;
-  pointer-events: none;
+/* Presets de fondo compartidos entre la capa cristal y las tarjetas de calibración */
+[data-bv-glass-preset="bento"] {
   background-image: linear-gradient(130deg, #155e75 0% 25%, #31205b 25% 50%, #75233e 50% 75%, #154b40 75% 100%);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  filter: blur(var(--bv-glass-blur));
 }
-body.bentovault-on.bv-glass > [data-bv-glass-background][data-bv-glass-preset="crimson"] {
+[data-bv-glass-preset="crimson"] {
   background-image:
     radial-gradient(55% 55% at 18% 20%, rgba(255, 23, 68, 0.42), transparent 70%),
     radial-gradient(60% 60% at 85% 80%, rgba(160, 12, 54, 0.38), transparent 72%),
     linear-gradient(140deg, #080406 0%, #16060b 55%, #07050a 100%);
 }
-body.bentovault-on.bv-glass > [data-bv-glass-background][data-bv-glass-preset="aurora"] {
+[data-bv-glass-preset="nebula"] {
   background-image:
-    radial-gradient(58% 58% at 20% 25%, rgba(0, 229, 255, 0.32), transparent 68%),
-    radial-gradient(55% 55% at 78% 22%, rgba(179, 136, 255, 0.32), transparent 68%),
-    radial-gradient(60% 60% at 52% 85%, rgba(255, 23, 68, 0.28), transparent 70%),
-    #06070d;
+    radial-gradient(60% 55% at 16% 24%, rgba(255, 23, 68, 0.45), transparent 68%),
+    radial-gradient(52% 52% at 82% 20%, rgba(179, 136, 255, 0.34), transparent 68%),
+    radial-gradient(58% 60% at 62% 88%, rgba(0, 229, 255, 0.22), transparent 70%),
+    linear-gradient(145deg, #09030a 0%, #140611 50%, #050a14 100%);
 }
-body.bentovault-on.bv-glass > [data-bv-glass-background][data-bv-glass-preset="cyber"] {
+[data-bv-glass-preset="aurora"] {
+  background-image:
+    radial-gradient(58% 58% at 20% 25%, rgba(0, 229, 255, 0.36), transparent 68%),
+    radial-gradient(55% 55% at 78% 22%, rgba(179, 136, 255, 0.36), transparent 68%),
+    radial-gradient(60% 60% at 52% 85%, rgba(255, 23, 68, 0.32), transparent 70%),
+    linear-gradient(#06070d, #06070d);
+}
+[data-bv-glass-preset="cyber"] {
   background-image:
     radial-gradient(circle at 25% 30%, rgba(255, 23, 68, 0.36), transparent 55%),
     radial-gradient(circle at 80% 70%, rgba(0, 229, 255, 0.34), transparent 55%),
     linear-gradient(125deg, #05070e 0%, #0d0816 55%, #06131a 100%);
 }
-body.bentovault-on.bv-glass > [data-bv-glass-background][data-bv-glass-preset="obsidian"] {
+[data-bv-glass-preset="obsidian"] {
   background-image:
-    radial-gradient(65% 65% at 50% 15%, rgba(255, 255, 255, 0.08), transparent 70%),
+    radial-gradient(65% 65% at 50% 15%, rgba(255, 255, 255, 0.09), transparent 70%),
     linear-gradient(160deg, #0b0b10 0%, #050507 100%);
+}
+
+/* 🪟 Cristal: fondo interno difuminado o modo nativo transparente */
+body.bentovault-on.bv-glass > [data-bv-glass-background] {
+  position: fixed;
+  inset: -80px;
+  z-index: 0;
+  pointer-events: none;
+  background-size: var(--bv-glass-fit, cover);
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(var(--bv-glass-scale, 1.06));
+  filter: blur(var(--bv-glass-blur)) brightness(var(--bv-glass-brightness, 100%));
 }
 body.bentovault-on.bv-glass > [data-bv-glass-background]::after {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--bv-glass-dim, rgba(0, 0, 0, 0.3));
+}
+html:has(body.bentovault-on.bv-glass.bv-glass-native),
+body.bentovault-on.bv-glass.bv-glass-native {
+  background: transparent !important;
 }
 body.bentovault-on.bv-glass .app-container {
   position: relative;
@@ -597,7 +805,7 @@ body.bentovault-on.bv-glass :is(.workspace-ribbon, .workspace-tab-header-contain
   --background-secondary: transparent !important;
   --background-secondary-alt: transparent !important;
   background: var(--bv-glass-sidebar) !important;
-  backdrop-filter: blur(var(--bv-glass-surface-blur, 14px)) saturate(var(--bv-glass-saturate, 125%));
+  backdrop-filter: blur(var(--bv-glass-surface-blur, 18px)) saturate(var(--bv-glass-saturate, 125%));
 }
 body.bentovault-on.bv-glass .view-header {
   background: var(--bv-glass-secondary) !important;
@@ -621,7 +829,7 @@ body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) {
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--bv-panel-radius) !important;
   background: var(--background-primary) !important;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 8px 28px rgb(0 0 0 / 0.18);
 }
 body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container {
   margin: 0;
@@ -643,13 +851,13 @@ body.bentovault-on.bv-rounded-panels .workspace-tabs:not(.mod-stacked) .workspac
 }
 body.bentovault-on.bv-glass.bv-rounded-panels .workspace-tabs:not(.mod-stacked) {
   background: var(--bv-glass-primary) !important;
-  backdrop-filter: blur(var(--bv-glass-surface-blur, 14px)) saturate(var(--bv-glass-saturate, 125%));
+  backdrop-filter: blur(var(--bv-glass-surface-blur, 18px)) saturate(var(--bv-glass-saturate, 125%));
 }
 body.bentovault-on.bv-rounded-panels .workspace-ribbon {
   margin: var(--bv-panel-gap, 8px) 0 var(--bv-panel-gap, 8px) var(--bv-panel-gap, 8px);
   border: 1px solid var(--background-modifier-border) !important;
   border-radius: var(--bv-panel-radius) !important;
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14) !important;
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 8px 28px rgb(0 0 0 / 0.18) !important;
 }
 body.bentovault-on.bv-rounded-panels .workspace-ribbon::before {
   background: transparent !important;
@@ -709,43 +917,48 @@ body.bentovault-on.bv-glass :is(.graph-controls, .graph-controls .graph-control-
   box-shadow: none !important;
 }
 
-/* ---------- 5. Interfaz moderna minimalista (cinta, explorador, pestañas, paleta, estado) ---------- */
+/* ---------- 5. Interfaz moderna minimalista (dock, explorador, pestañas Arc, paleta Raycast, estado) ---------- */
 body.bentovault-on.bv-modern-ui .workspace-ribbon {
   padding: 10px 6px;
   gap: 6px;
 }
 body.bentovault-on.bv-modern-ui .workspace-ribbon .side-dock-ribbon-action {
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   margin: 2px auto;
-  border-radius: 10px !important;
+  border-radius: 11px !important;
   display: grid;
   place-items: center;
   color: var(--text-muted);
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
 }
 body.bentovault-on.bv-modern-ui .workspace-ribbon .side-dock-ribbon-action:hover {
-  background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.14) !important;
+  background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.16) !important;
   color: var(--interactive-accent) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.35);
   transform: translateY(-1px);
 }
 
-/* Explorador de archivos moderno */
+/* Explorador de archivos moderno con cápsula de acciones */
 body.bentovault-on.bv-modern-ui .nav-header {
-  padding: 8px 10px 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 10px 10px 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 }
 body.bentovault-on.bv-modern-ui .nav-buttons-container {
   gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--background-modifier-border);
 }
 body.bentovault-on.bv-modern-ui .nav-action-button {
   border-radius: 9px !important;
-  padding: 5px 7px;
+  padding: 5px 8px;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 body.bentovault-on.bv-modern-ui .nav-action-button:hover,
 body.bentovault-on.bv-modern-ui .nav-action-button.is-active {
-  background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.15) !important;
+  background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.16) !important;
   color: var(--interactive-accent) !important;
 }
 body.bentovault-on.bv-modern-ui .nav-files-container {
@@ -765,6 +978,7 @@ body.bentovault-on.bv-modern-ui .nav-file-title.is-active {
   background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.16) !important;
   color: var(--text-normal) !important;
   font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.25);
 }
 body.bentovault-on.bv-modern-ui .nav-file-title.is-active::before {
   content: "";
@@ -783,28 +997,30 @@ body.bentovault-on.bv-modern-ui .nav-folder-children {
 }
 body.bentovault-on.bv-modern-ui .workspace-sidedock-vault-profile {
   margin: 4px 8px 8px;
-  padding: 6px 10px;
-  border-radius: 12px;
+  padding: 8px 12px;
+  border-radius: 13px;
   border: 1px solid var(--background-modifier-border);
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.06));
   background: var(--background-secondary);
 }
 
-/* Pestañas tipo píldora y cabecera de vista limpia */
+/* Pestañas tipo píldora estilo Arc/Linear y cabecera limpia */
 body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container {
-  padding: 6px 10px 4px;
+  padding: 7px 10px 5px;
   gap: 4px;
-  min-height: 40px;
+  min-height: 42px;
 }
 body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header {
+  position: relative;
   border-radius: 10px !important;
-  padding: 3px 6px !important;
+  padding: 3px 7px !important;
   transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
 body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header.is-active {
-  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.12) !important;
-  box-shadow: inset 0 0 0 1px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.42) !important;
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.45), inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)) !important;
 }
-body.bentovault-on.bv-modern-ui .workspace-tab-header .workspace-tab-header-inner-close-button {
+body.bentovault-on.bv-modern-ui .workspace-tabs:not(.mod-stacked) .workspace-tab-header .workspace-tab-header-inner-close-button {
   opacity: 0.45;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
@@ -814,38 +1030,52 @@ body.bentovault-on.bv-modern-ui .workspace-tab-header.is-active .workspace-tab-h
 }
 body.bentovault-on.bv-modern-ui .view-header {
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 4px 12px;
+  padding: 5px 14px;
 }
 
-/* Paleta de comandos flotante estilo Raycast y menús */
+/* Paleta de comandos flotante estilo Raycast, keycaps, menús y notificaciones */
 body.bentovault-on.bv-modern-ui .prompt,
 body.bentovault-on.bv-modern-ui .modal {
   border-radius: 18px !important;
   border: 1px solid var(--background-modifier-border) !important;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 28px 80px rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(18px) saturate(130%);
 }
 body.bentovault-on.bv-modern-ui .prompt-input-container {
   border-bottom: 1px solid var(--background-modifier-border);
-  padding: 6px 10px;
+  padding: 8px 12px;
 }
 body.bentovault-on.bv-modern-ui .suggestion-item {
-  border-radius: 10px;
+  border-radius: 11px;
   margin: 2px 6px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   transition: background-color 0.12s ease;
 }
 body.bentovault-on.bv-modern-ui .suggestion-item.is-selected {
   background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.16) !important;
   box-shadow: inset 3px 0 0 var(--interactive-accent);
 }
-body.bentovault-on.bv-modern-ui :is(.menu, .popover, .tooltip) {
+body.bentovault-on.bv-modern-ui .suggestion-hotkey {
+  border-radius: 7px;
+  border: 1px solid var(--background-modifier-border);
+  background: var(--background-secondary);
+  padding: 2px 7px;
+  font-family: var(--font-monospace);
+  font-size: 11px;
+}
+body.bentovault-on.bv-modern-ui :is(.menu, .popover, .tooltip, .notice) {
   border-radius: 14px !important;
   border: 1px solid var(--background-modifier-border);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.52);
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 18px 46px rgba(0, 0, 0, 0.52);
   padding: 6px;
 }
 body.bentovault-on.bv-modern-ui .menu-item {
   border-radius: 8px;
+}
+body.bentovault-on.bv-modern-ui .graph-controls {
+  border-radius: 14px;
+  border: 1px solid var(--background-modifier-border);
+  backdrop-filter: blur(12px);
 }
 
 /* Barra de estado flotante tipo píldora */
@@ -854,8 +1084,8 @@ body.bentovault-on.bv-modern-ui .status-bar {
   bottom: 12px;
   border-radius: 999px;
   border: 1px solid var(--background-modifier-border);
-  padding: 3px 12px;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+  padding: 4px 14px;
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 10px 28px rgba(0, 0, 0, 0.4);
 }
 
 /* Propiedades, tareas, etiquetas, línea activa y scrollbars minimalistas */
@@ -874,7 +1104,8 @@ body.bentovault-on.bv-modern-ui li.task-list-item.is-checked {
 }
 body.bentovault-on.bv-modern-ui :is(.markdown-rendered a.tag, .cm-s-obsidian span.cm-hashtag) {
   border-radius: 999px;
-  padding: 2px 9px;
+  padding: 2px 10px;
+  text-decoration: none !important;
 }
 body.bentovault-on.bv-modern-ui .markdown-rendered hr {
   border: none;

@@ -2,6 +2,13 @@
 
 Formato: versión · fecha · estado; qué cambió, archivos y verificación. Lo más nuevo arriba.
 
+## 1.4.0 · 2026-12-01
+- Calibración avanzada de modo transparente / cristal: conmutador `glassMode` (`wallpaper` | `native` con clase `bv-glass-native`), 4 perfiles rápidos (`GLASS_CALIBRATION_PROFILES`: `balanced`, `crystal`, `frosted`, `cinema`), nuevo preset `nebula` ("Nebulosa carmesí") y corrección de sintaxis CSS en `aurora`, transparencia lateral independiente (`sidebarTransparency`), difuminado de paneles independiente (`surfaceBlur`), brillo de fondo (`glassBrightness`), reflejo de borde especular (`glassBorderOpacity`), ajuste (`glassImageFit`) y zoom (`glassImageScale`).
+- Interfaz moderna minimalista (`QuickPanelModal` rediseñado como Estudio de calibración con 5 pestañas píldora, cápsula de acciones en explorador, dock flotante `36x36`, pestañas Arc/Linear con reflejo cristal, botón copiar estilizado en código y atajos tipo keycap en `.prompt`).
+- 4 capturas nuevas en `docs/screenshots/{bentovault-workspace,bentovault-glass,bentovault-calibrator,bentovault-palette}.png` añadidas a `README.md`.
+- Archivos: `src/bentovault.{js,css}`, `main.js`, `styles.css`, `manifest.json`, `package.json`, `versions.json`, `scripts/build.mjs`, `tests/settings.test.cjs`, `README.md`, `docs/screenshots/`, `llm-wiki/{README,estructura,registro}.md`.
+- Verificado: `npm run build`, `npm test` (14/14) y `npm run check`.
+
 ## 1.3.0 · 2026-12-01
 - Bloques de código (`pre`, CM6 y Codeblock Customizer) e imágenes insertadas (`img`, `.image-embed`) con esquinas redondeadas (`mediaRadius`, 14 px por defecto) y marco rojo configurable (`codeBorder`, `imageBorder`, grosores independientes y halo al pasar el ratón).
 - Interfaz minimalista moderna (`modernUi` activo por defecto, `panelGap` 8 px): cinta lateral flotante, explorador de archivos con tarjetas pill, pestañas redondeadas, paleta tipo Raycast (`.prompt`), barra de estado flotante, tarjetas de propiedades/metadatos, etiquetas, casillas de tarea y separadores refinados.

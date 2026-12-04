@@ -246,3 +246,72 @@ test('soporta calibración avanzada de cristal 1.4.0 y modo transparente nativo'
  assert.equal(docWrap.doc.background, null);
  assert.equal(docWrap.classes.has('bv-glass-native'), false);
 });
+
+test('1.5: migra «filas alternas» a estilos de tabla y valida los ajustes nuevos', () => {
+ assert.equal(sanitizeSettings({}).tableStyle, 'striped');
+ assert.equal(sanitizeSettings({ tableStripes: false }).tableStyle, 'header');
+ assert.equal(sanitizeSettings({ tableStyle: 'uniform', tableStripes: false }).tableStyle, 'uniform');
+ const s = sanitizeSettings({ tableStyle: 'x', activeLineStyle: 'x', folderMode: 'x', mathAlign: 'x', folderFill: 900, mathBorderWidth: -1, colors: { accent: '#123456' } });
+ assert.equal(s.tableStyle, 'striped');
+ assert.equal(s.activeLineStyle, 'box');
+ assert.equal(s.folderMode, 'assigned');
+ assert.equal(s.mathAlign, 'center');
+ assert.equal(s.folderFill, 40);
+ assert.equal(s.mathBorderWidth, 0);
+ assert.equal(s.colors.mathBorder, '#123456');
+ assert.equal(s.colors.folderBorder, '#123456');
+});
+
+test('1.5: los cuadros AMOLED son negro puro y se pueden desactivar', () => {
+ const on = buildVars(sanitizeSettings({ amoled: false }));
+ for (const k of ['--bv-box-bg', '--bv-card-bg', '--code-background', '--blockquote-background-color', '--background-modifier-form-field']) assert.equal(on[k], '#000000', k);
+ const off = buildVars(sanitizeSettings({ amoled: false, amoledBoxes: false }));
+ assert.notEqual(off['--code-background'], '#000000');
+});
+
+test('1.5: cuadros de carpeta según modo, color propio y rutas escapadas', () => {
+ const css = (o) => Plugin._internals.buildFolderCss(sanitizeSettings(o));
+ assert.equal(css({}), '');
+ assert.equal(css({ folderMode: 'off', folderBoxes: { A: '' } }), '');
+ assert.equal(css({ enabled: false, folderMode: 'all' }), '');
+ assert.match(css({ folderMode: 'all' }), /:not\(\[data-path="\/"\]\)/);
+ assert.match(css({ folderMode: 'top' }), /:not\(\[data-path\*="\/"\]\)/);
+ const own = css({ folderBoxes: { '03 Notes': '#00ff00' } });
+ assert.match(own, /\[data-path="03 Notes"\]/);
+ assert.match(own, /rgba\(0, 255, 0, 0\.6\)/);
+ const hostile = css({ folderBoxes: { 'a"]{}</style>\\': 'red;}' } });
+ assert.ok(!hostile.includes('a"]'));
+ assert.ok(!hostile.includes('</style>'));
+ assert.match(hostile, /a\\22 \]\{\}\\3c \/style\\3e \\5c "\]/);
+});
+
+test('1.5: los cuadros de carpeta son locales y siguen renombrados y borrados', () => {
+ const plugin = new Plugin();
+ plugin.settings = sanitizeSettings({ folderBoxes: { A: '#ff0000', 'A/B': '', AB: '' } });
+ plugin.applyAndSave = () => {};
+ assert.equal(plugin.snapshot().folderBoxes, undefined);
+ plugin.loadTheme({});
+ plugin.resetAll();
+ assert.deepEqual(Object.keys(plugin.settings.folderBoxes), ['A', 'A/B', 'AB']);
+ plugin.moveFolderBoxes('A', 'Z');
+ assert.deepEqual(Object.keys(plugin.settings.folderBoxes), ['Z', 'Z/B', 'AB']);
+ assert.equal(plugin.settings.folderBoxes.Z, '#ff0000');
+ plugin.moveFolderBoxes('Z', null);
+ assert.deepEqual(Object.keys(plugin.settings.folderBoxes), ['AB']);
+ plugin.setFolderBox('/', '#ff0000');
+ assert.deepEqual(Object.keys(plugin.settings.folderBoxes), ['AB']);
+});
+
+test('1.5: las clases nuevas se aplican y se retiran', () => {
+ const plugin = new Plugin();
+ const w = fakeDoc();
+ plugin.docs = new Map([[w.doc, new Map()]]);
+ plugin.settings = sanitizeSettings({ tableStyle: 'column' });
+ plugin.applyStyles();
+ for (const c of ['bv-ts-column', 'bv-amoled-boxes', 'bv-line-box', 'bv-math-box']) assert.ok(w.classes.has(c), c);
+ plugin.settings.tableStyle = 'uniform';
+ plugin.applyStyles();
+ assert.equal(w.classes.has('bv-ts-column'), false);
+ plugin.onunload();
+ assert.deepEqual([...w.classes].filter(c => c.startsWith('bv-') && !c.startsWith('bv-bento')), []);
+});

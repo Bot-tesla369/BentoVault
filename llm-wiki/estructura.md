@@ -3,7 +3,7 @@
 ```text
 BentoVault/
 ├── src/                 código editable
-│   ├── bentovault.js    núcleo: paletas, ajustes, variables CSS, plugin y paneles
+│   ├── bentovault.js    núcleo: paletas, ajustes, variables CSS, cuadros de carpeta, plugin y paneles
 │   ├── integrations.js  módulos integrados: carga, comandos, guardado y migración
 │   └── bentovault.css   estilos propios
 ├── docs/screenshots/    capturas de vista previa 1.4 para README.md
@@ -23,6 +23,9 @@ BentoVault/
 ├── THIRD_PARTY.md       créditos y cambios de integración
 └── LICENSE              GPL-3.0
 ```
+
+## Cómo probar en Obsidian sin ventana
+Lanzar el binario del Flatpak con `flatpak run --nosocket=wayland --nosocket=fallback-x11 --nofilesystem=home --filesystem=<temporal> --command=zypak-wrapper md.obsidian.Obsidian /app/obsidian --ozone-platform=headless --user-data-dir=<temporal>/profile --remote-debugging-port=9333 --remote-allow-origins=*`, con un `obsidian.json` en ese perfil que apunte a una bóveda temporal `obsidian-integration-test`. Se controla por DevTools (`Runtime.evaluate`, `Page.captureScreenshot`).
 
 ## Módulos integrados
 - Ajustes en `advanced-tables.settings.json` y `codeblock-customizer.settings.json`; no van en presets.

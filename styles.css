@@ -3990,21 +3990,168 @@ body.bentovault-on:not(.codeblock-customizer):is(.theme-dark, .theme-light) .cm-
   padding: 0.25rem;
 }
 
-body.bentovault-on.bv-table-design .markdown-rendered table {
-  --table-header-background: var(--bv-table-header-bg);
-  --table-header-color: var(--bv-table-header-text);
-  --table-border-color: var(--bv-table-border);
+/* Estilos de tabla: cada estilo solo cambia variables; las clases por nota ganan. */
+body.bentovault-on.bv-ts-header {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
 }
-body.bentovault-on.bv-table-design .markdown-rendered table th {
-  background-color: var(--bv-table-header-bg) !important;
-  color: var(--bv-table-header-text) !important;
+body.bentovault-on.bv-ts-uniform {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--text-normal);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-ts-striped {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: var(--bv-table-stripe-bg);
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-ts-column {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--text-normal);
+  --bv-t-even: transparent;
+  --bv-t-col: var(--bv-table-header-bg);
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-ts-cross {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: var(--bv-table-header-bg);
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-ts-grid {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 1px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-ts-lines {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--bv-accent);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: transparent;
+}
+body.bentovault-on.bv-table-design .bv-tabla-encabezado {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-uniforme {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--text-normal);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-alternas {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: var(--bv-table-stripe-bg);
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-columna {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--text-normal);
+  --bv-t-even: transparent;
+  --bv-t-col: var(--bv-table-header-bg);
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-cruz {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: var(--bv-table-header-bg);
+  --bv-t-vline: 0px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-cuadricula {
+  --bv-t-head: var(--bv-table-header-bg);
+  --bv-t-head-text: var(--bv-table-header-text);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 1px;
+  --bv-t-base: var(--bv-box-bg);
+}
+body.bentovault-on.bv-table-design .bv-tabla-lineas {
+  --bv-t-head: transparent;
+  --bv-t-head-text: var(--bv-accent);
+  --bv-t-even: transparent;
+  --bv-t-col: transparent;
+  --bv-t-vline: 0px;
+  --bv-t-base: transparent;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table {
+  --table-header-background: var(--bv-t-head);
+  --table-header-color: var(--bv-t-head-text);
+  --table-border-color: var(--bv-table-border);
+  --table-row-alt-background: transparent;
+  --table-column-alt-background: transparent;
+  --table-column-first-background: transparent;
+  --table-background: transparent;
+  background-color: var(--bv-t-base) !important;
 }
 body.bentovault-on.bv-table-design .markdown-rendered table :is(th, td) {
   border-color: var(--bv-table-border) !important;
+  border-width: 0 var(--bv-t-vline) 1px 0 !important;
+  border-style: solid !important;
   padding: var(--bv-table-padding) calc(var(--bv-table-padding) * 1.5) !important;
 }
-body.bentovault-on.bv-table-design.bv-table-stripes .markdown-rendered table tbody tr:nth-child(even) {
-  background-color: var(--bv-table-stripe-bg) !important;
+body.bentovault-on.bv-table-design .markdown-rendered table :is(th, td):last-child {
+  border-right-width: 0 !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table tbody tr:last-child > td {
+  border-bottom-width: 0 !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table tr {
+  background-color: transparent !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table tbody tr:nth-child(even) {
+  background-color: var(--bv-t-even) !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table tbody td {
+  background-color: transparent !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table tbody td:first-child {
+  background-color: var(--bv-t-col) !important;
+}
+body.bentovault-on.bv-table-design .markdown-rendered table thead th {
+  background-color: var(--bv-t-head) !important;
+  color: var(--bv-t-head-text) !important;
+}
+/* Con la cuadrícula sin tarjeta redondeada, la tabla conserva su contorno. */
+body.bentovault-on.bv-ts-grid:not(.bv-bento-tables) .markdown-rendered table {
+  border: 1px solid var(--bv-table-border);
+}
+body.bentovault-on.bv-ts-lines.bv-bento-tables .markdown-rendered table {
+  border-color: transparent;
+  box-shadow: none;
+}
+body.bentovault-on.bv-table-full .markdown-rendered table,
+body.bentovault-on.bv-table-full .cm-table-widget .table-wrapper {
+  width: 100%;
 }
 
 body.bentovault-on:is(.theme-dark, .theme-light) .cm-s-obsidian span.cm-quote {
@@ -4273,7 +4420,10 @@ body.bentovault-on.bv-modern-ui .nav-files-container {
 body.bentovault-on.bv-modern-ui :is(.nav-folder-title, .nav-file-title) {
   position: relative;
   border-radius: var(--radius-m) !important;
+  /* 24 px a la izquierda dejan el triángulo de plegado dentro de la fila.
+     Obsidian toma este valor como base de la sangría de todo el árbol. */
   padding: 5px 10px;
+  padding-inline-start: 24px;
   margin: 1px 0;
   transition: background-color 0.15s ease, color 0.15s ease;
 }
@@ -4474,4 +4624,306 @@ body.bentovault-on.bv-modern-ui ::-webkit-scrollbar-thumb {
 @media print {
   [data-bv-glass-background] { display: none !important; }
   body.bentovault-on.bv-glass .workspace-leaf { background: white !important; }
+}
+
+/* ---------- 6. Cuadros de texto AMOLED ---------- */
+body.bentovault-on.bv-amoled-boxes :is(.markdown-rendered pre, .markdown-rendered blockquote, .callout, .metadata-container, .markdown-embed),
+body.bentovault-on.bv-amoled-boxes.bv-modern-ui .metadata-container {
+  background-color: #000 !important;
+  mix-blend-mode: normal;
+}
+body.bentovault-on.bv-amoled-boxes .callout[data-callout="bento"] {
+  background-color: transparent !important;
+}
+body.bentovault-on.bv-amoled-boxes .markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock,
+body.bentovault-on.bv-amoled-boxes .codeblock-customizer-pre-parent,
+body.bentovault-on.bv-amoled-boxes .codeblock-customizer-pre-parent :is(pre, code, .codeblock-customizer-header-container, .codeblock-customizer-header-container-specific) {
+  background-color: #000 !important;
+}
+body.bentovault-on.bv-amoled-boxes :is(input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="number"], textarea),
+body.bentovault-on.bv-amoled-boxes.bv-glass :is(.prompt, .menu, .suggestion-container) {
+  background-color: #000 !important;
+}
+
+/* Línea o párrafo en edición. outline y sombra no desplazan el texto. */
+body.bentovault-on:is(.bv-line-box, .bv-line-bar, .bv-line-subtle, .bv-line-none) .markdown-source-view.mod-cm6 .cm-line.cm-active:not(.HyperMD-codeblock, .HyperMD-table-row) {
+  background-color: transparent !important;
+}
+body.bentovault-on.bv-line-box .markdown-source-view.mod-cm6 .cm-line.cm-active:not(.HyperMD-codeblock, .HyperMD-table-row) {
+  background-color: var(--bv-box-bg, #000) !important;
+  border-radius: 6px;
+  outline: 1px solid rgba(var(--bv-accent-rgb, 255, 23, 68), 0.5);
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--bv-box-bg, #000), 0 8px 24px -10px rgba(var(--bv-accent-rgb, 255, 23, 68), 0.55);
+}
+body.bentovault-on.bv-line-bar .markdown-source-view.mod-cm6 .cm-line.cm-active:not(.HyperMD-codeblock, .HyperMD-table-row) {
+  box-shadow: -10px 0 0 -7px var(--interactive-accent);
+}
+body.bentovault-on.bv-line-subtle .markdown-source-view.mod-cm6 .cm-line.cm-active:not(.HyperMD-codeblock, .HyperMD-table-row) {
+  background-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.08) !important;
+  border-radius: 6px;
+}
+body.bentovault-on:is(.bv-line-box, .bv-line-none) .markdown-source-view.mod-cm6 .cm-line.cm-active:not(.HyperMD-codeblock)::after {
+  background: transparent;
+}
+
+/* ---------- 7. Cuadro para fórmulas $$ ---------- */
+body.bentovault-on.bv-math-box .markdown-rendered .math.math-block,
+body.bentovault-on.bv-math-box .markdown-source-view.mod-cm6 .cm-content > .math.math-block {
+  box-sizing: border-box;
+  padding: var(--bv-card-pad, 14px) calc(var(--bv-card-pad, 14px) * 1.25) !important;
+  border: var(--bv-math-border-width, 1.5px) solid var(--bv-math-border, var(--interactive-accent));
+  border-radius: var(--bv-media-radius, 14px);
+  background-color: var(--bv-box-bg, var(--background-secondary));
+  box-shadow: 0 10px 28px -18px rgba(var(--bv-math-border-rgb, 255, 23, 68), 0.7);
+  overflow-x: auto;
+  text-align: var(--bv-math-align, center);
+}
+body.bentovault-on.bv-math-box .math.math-block > mjx-container[display="true"] {
+  margin: 0 !important;
+  text-align: var(--bv-math-align, center) !important;
+  justify-content: var(--bv-math-align, center) !important;
+}
+
+/* ---------- 8. Alineación de paneles, cinta, pestañas y selector de bóveda ----------
+   Todos los bordes exteriores quedan a media separación y entre tarjetas hay una entera. */
+body.bentovault-on.bv-rounded-panels .workspace-ribbon.mod-primary {
+  margin: calc(var(--bv-panel-gap, 8px) / 2);
+}
+/* Obsidian da width:100% a los hijos del panel lateral: con márgenes se salía. */
+body.bentovault-on.bv-rounded-panels .workspace-split.mod-left-split > .workspace-sidedock-vault-profile {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: auto;
+  height: auto;
+  min-width: 0;
+  margin: calc(var(--bv-panel-gap, 8px) / 2);
+  padding: 7px 8px;
+  align-items: center;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: var(--bv-panel-radius, 16px);
+  box-shadow: inset 0 1px 0 var(--bv-glass-border, rgba(255, 255, 255, 0.08)), 0 8px 28px rgb(0 0 0 / 0.18);
+}
+body.bentovault-on.bv-rounded-panels .workspace-sidedock-vault-profile .workspace-drawer-vault-switcher {
+  flex: 1 1 auto;
+  min-width: 0;
+  align-items: center;
+  padding: 4px 6px;
+}
+body.bentovault-on.bv-rounded-panels .workspace-sidedock-vault-profile .workspace-drawer-vault-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body.bentovault-on.bv-modern-ui .mod-left-split .nav-header {
+  padding: 8px;
+}
+body.bentovault-on.bv-modern-ui .mod-left-split .nav-buttons-container {
+  justify-content: space-evenly;
+}
+body.bentovault-on.bv-modern-ui .mod-left-split .workspace-tabs:not(.mod-stacked) > .workspace-tab-header-container {
+  padding-left: 8px;
+}
+body.bentovault-on.bv-modern-ui.bv-rounded-panels .status-bar {
+  right: calc(var(--bv-panel-gap, 8px) / 2 + 8px);
+  bottom: calc(var(--bv-panel-gap, 8px) / 2 + 8px);
+}
+/* Sin marco: botones de barra lateral y de ventana a la altura de las pestañas. */
+body.bentovault-on.bv-modern-ui.bv-rounded-panels.is-hidden-frameless:not(.is-fullscreen, .is-popout-window) .workspace-ribbon .sidebar-toggle-button.mod-left {
+  top: 2px;
+  inset-inline-start: -1px;
+}
+body.bentovault-on.bv-modern-ui.bv-rounded-panels.is-hidden-frameless:not(.is-fullscreen, .is-popout-window) .sidebar-toggle-button.mod-right {
+  transform: translateY(-5px);
+}
+body.bentovault-on.bv-modern-ui.bv-rounded-panels.is-hidden-frameless:not(.is-fullscreen, .is-popout-window) .titlebar-button-container.mod-right {
+  top: calc(var(--bv-panel-gap, 8px) / 2 + 8px);
+  right: calc(var(--bv-panel-gap, 8px) / 2 + 6px);
+  height: 30px;
+}
+body.bentovault-on.bv-modern-ui.bv-rounded-panels.is-hidden-frameless:not(.is-fullscreen, .is-popout-window) .titlebar-button-container.mod-right .titlebar-button {
+  height: 30px;
+  border-radius: 9px !important;
+}
+body.bentovault-on.bv-modern-ui.bv-rounded-panels.is-hidden-frameless:not(.is-fullscreen, .is-popout-window) .workspace-tabs.mod-top-right-space:not(.mod-stacked) > .workspace-tab-header-container {
+  padding-right: calc(16px + var(--frame-right-space, 0px));
+}
+
+/* Con margen propio, el 100 % de ancho que da Obsidian hacía sobresalir el selector. */
+body.bentovault-on:is(.bv-glass, .bv-modern-ui) .workspace-split.mod-left-split > .workspace-sidedock-vault-profile {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  align-self: stretch;
+  width: auto;
+  height: auto;
+  min-width: 0;
+}
+
+/* ---------- 9. Estudio de calibración: tablas, carpetas y muestras ---------- */
+.modal.bv-quick-modal .bv-tab-btn {
+  white-space: nowrap;
+}
+.modal.bv-quick-modal .bv-quick-controls .setting-item:not(.setting-item-heading) {
+  padding: 10px 12px !important;
+  margin: 0 0 6px !important;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: 12px !important;
+}
+.modal.bv-quick-modal .bv-quick-controls .setting-item.setting-item-heading {
+  border: 0 !important;
+  padding: 10px 2px 6px !important;
+}
+.modal.bv-quick-modal .bv-quick-controls .bv-glass-upload-box .setting-item:not(.setting-item-heading) {
+  border: 0 !important;
+  padding: 2px 0 0 !important;
+  margin: 0 !important;
+}
+/* Los deslizadores ya muestran su valor con unidad: se oculta el número repetido. */
+.bv-value ~ .slider-value {
+  display: none;
+}
+.bv-quick-buttons {
+  justify-content: flex-end;
+  padding-top: 12px;
+  border-top: 1px solid var(--background-modifier-border);
+}
+.bv-quick-controls {
+  max-height: 64vh;
+}
+.bv-quick-preview .bv-preview {
+  max-height: 64vh;
+}
+.bv-hint {
+  margin-top: 0;
+  user-select: text;
+}
+.bv-table-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+  margin: 6px 0 10px;
+}
+.bv-table-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: auto !important;
+  padding: 7px;
+  border: 1px solid var(--background-modifier-border) !important;
+  border-radius: 12px !important;
+  background: var(--background-secondary) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+.bv-table-card.is-active {
+  border-color: var(--interactive-accent) !important;
+  box-shadow: 0 0 0 1px var(--interactive-accent) !important;
+}
+.bv-table-card-name {
+  font-size: 11px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+  color: var(--text-normal);
+}
+.bv-mini-table {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+}
+.bv-mini-table span {
+  height: 11px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+}
+.bv-mini-table span:nth-child(n + 7) {
+  border-bottom: 0;
+}
+:is([data-bv-table-card="header"], [data-bv-table-card="striped"], [data-bv-table-card="cross"], [data-bv-table-card="grid"]) .bv-mini-table span:nth-child(-n + 3),
+:is([data-bv-table-card="column"], [data-bv-table-card="cross"]) .bv-mini-table span:nth-child(3n + 1) {
+  background: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.55);
+}
+[data-bv-table-card="striped"] .bv-mini-table span:nth-child(n + 7) {
+  background: rgba(255, 255, 255, 0.16);
+}
+[data-bv-table-card="grid"] .bv-mini-table span:not(:nth-child(3n)) {
+  border-right: 1px solid rgba(255, 255, 255, 0.28);
+}
+[data-bv-table-card="lines"] .bv-mini-table {
+  border-color: transparent;
+  background: transparent;
+}
+[data-bv-table-card="lines"] .bv-mini-table span {
+  border-bottom-color: rgba(var(--bv-accent-rgb, 255, 23, 68), 0.7);
+}
+
+.bv-folder-card {
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border: 1px solid var(--background-modifier-border);
+  border-radius: 12px;
+}
+.bv-folder-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.bv-folder-card-name {
+  overflow-wrap: anywhere;
+  font-size: var(--font-ui-small);
+  font-weight: 600;
+}
+.bv-dot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+button.bv-dot {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px !important;
+  border: 2px solid transparent !important;
+  background: var(--bv-dot, var(--interactive-accent)) !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+button.bv-dot-theme {
+  background: conic-gradient(var(--interactive-accent) 0 50%, #333 50% 100%) !important;
+}
+button.bv-dot.is-active {
+  border-color: #fff !important;
+  box-shadow: 0 0 0 2px var(--interactive-accent) !important;
+}
+.bv-dot-custom {
+  width: 30px;
+  height: 26px;
+}
+
+.bv-preview-folders {
+  margin: 0.6em 0;
+  font-family: var(--font-interface);
+  font-size: var(--font-ui-small);
+}
+.bv-preview-folder {
+  padding: 4px 6px;
+  margin-bottom: 6px;
+  border: var(--bv-folder-preview-width, 1.5px) solid rgba(var(--bv-accent-rgb, 255, 23, 68), 0.6);
+  border-radius: 12px;
+  background: var(--bv-box-bg, #000);
+}
+.bv-preview-folder-title {
+  font-weight: 600;
+  padding: 3px 6px;
+}
+.bv-preview-folder-note {
+  padding: 2px 6px 2px 22px;
+  color: var(--text-muted);
 }

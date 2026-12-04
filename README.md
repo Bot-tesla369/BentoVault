@@ -1,6 +1,6 @@
 # BentoVault
 
-Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español y en **v1.4.1** incorpora un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
+Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español. La **v1.5.0** añade cuadros de texto AMOLED, 7 estilos de tabla, cuadro para fórmulas `$$` y cuadros de carpeta en el explorador, y alinea paneles, pestañas y selector de bóveda. Incluye un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
 
 ## Vista previa de la interfaz
 
@@ -12,8 +12,20 @@ Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en e
 | --- | --- |
 | ![Estudio de calibración BentoVault 1.4](docs/screenshots/bentovault-calibrator.png) | ![Paleta de comandos moderna en BentoVault 1.4](docs/screenshots/bentovault-palette.png) |
 
+## Novedades 1.5.0
+
+| Cuadros AMOLED, fórmulas y carpetas | Estudio de calibración: tablas |
+| --- | --- |
+| ![Cuadros AMOLED, fórmulas y carpetas](docs/screenshots/bentovault-boxes.png) | ![Estilos de tabla en el estudio](docs/screenshots/bentovault-studio-tables.png) |
+
+- **Cuadros de texto AMOLED** (pestaña **Cuadros**): negro puro en la línea o párrafo en edición, código, citas, callouts, tablas, fórmulas, propiedades y campos, también en modo cristal. La línea en edición puede ser cuadro con marco, barra lateral, resaltado tenue o nada.
+- **Estilos de tabla** (pestaña **Tablas**): solo encabezado, uniforme, filas alternas, primera columna, encabezado y columna, cuadrícula y solo líneas; con tarjeta redondeada y ancho completo opcionales. Una nota puede usar otro estilo con la propiedad `cssclasses`: `bv-tabla-encabezado`, `bv-tabla-uniforme`, `bv-tabla-alternas`, `bv-tabla-columna`, `bv-tabla-cruz`, `bv-tabla-cuadricula` o `bv-tabla-lineas`.
+- **Cuadro para fórmulas `$$`** en lectura y Vista previa en vivo, con color, grosor y alineación.
+- **Cuadros de carpeta** (pestaña **Carpetas** o clic derecho sobre una carpeta → «Poner cuadro de carpeta…»): el cuadro crece al desplegar la carpeta y envuelve sus notas y subcarpetas. Color por carpeta, o activación para todas las principales o todas. La asignación es local de la bóveda (no viaja en presets) y sigue renombrados y borrados.
+- **Alineación:** cinta, paneles, selector de bóveda, barra de estado, botones laterales y botones de ventana comparten márgenes.
+
 ## Cómo abrirlo
-- **Panel rápido (Estudio de calibración):** el icono de paleta 🎨 de la cinta izquierda, o `Ctrl+P` → «BentoVault: Abrir panel rápido», organizado ahora en 5 pestañas (`Cristal`, `Interfaz`, `Colores`, `Bento y marcos` y `Presets`) con vista previa en vivo.
+- **Panel rápido (Estudio de calibración):** el icono de paleta 🎨 de la cinta izquierda, o `Ctrl+P` → «BentoVault: Abrir panel rápido», organizado en 8 pestañas (`Cristal`, `Interfaz`, `Colores`, `Cuadros`, `Tablas`, `Carpetas`, `Bento` y `Presets`) con vista previa en vivo.
 - **Ajustes completos:** Ajustes → Complementos de la comunidad → **BentoVault**, o `Ctrl+P` → «BentoVault: Abrir ajustes completos».
 - Otros comandos: «Alternar modo AMOLED», «Activar/desactivar estilos», «Alternar modo cristal» y «Aplicar la siguiente paleta». Puedes asignarles atajos en Ajustes → Atajos de teclado.
 
@@ -90,7 +102,7 @@ BentoVault incluye ahora **Advanced Tables 0.23.2** y **Codeblock Customizer 1.4
 
 - **Tablas:** navegación con Tab/Enter, formato, inserción y eliminación de filas/columnas, alineación, ordenación, transposición, fórmulas y exportación CSV de una tabla desde la barra de herramientas. Esto no convierte BentoVault en un editor de archivos CSV.
 - **Código:** panel completo de Codeblock Customizer con temas, encabezados, nombres/iconos de lenguaje, números de línea, resaltados, plegado, pestañas/grupos, prompts, personalización por lenguaje y compatibilidades originales, tanto en edición como en lectura según cada función.
-- **Aspecto de tablas:** colores del encabezado, texto, filas alternas y bordes, además del espaciado de celdas. Se aplica en lectura y tablas renderizadas de Vista previa en vivo; el Markdown de modo fuente conserva su representación textual.
+- **Aspecto de tablas:** 7 estilos, colores del encabezado, texto, filas alternas y bordes, además del espaciado de celdas. Se aplica en lectura y tablas renderizadas de Vista previa en vivo; el Markdown de modo fuente conserva su representación textual.
 
 Abre **Ajustes → BentoVault → 🛠️ Tablas y código integrados**. Cada módulo tiene un interruptor y una sección desplegable de ajustes completos. Los paneles originales mantienen su idioma; el panel principal está en español. Los comandos aparecen bajo BentoVault, con los prefijos internos `tables-` y `code-`. Las compatibilidades con otros plugins conservan sus requisitos: por ejemplo, ejecutar código sigue necesitando Execute Code.
 

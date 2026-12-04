@@ -2,6 +2,17 @@
 
 Formato: versión · fecha · estado; qué cambió, archivos y verificación. Lo más nuevo arriba.
 
+## 1.5.0 · 2026-12-04
+- Cuadros de texto AMOLED (`amoledBoxes`, activo por defecto) y estilo de la línea en edición (`activeLineStyle`); el gris que se veía era el resaltado de línea activa de Codeblock Customizer.
+- Tablas: `tableStyle` (7 estilos + clases por nota `bv-tabla-*`) y `tableFullWidth`; `tableStripes` se migra a `striped`/`header`.
+- Fórmulas `$$` con cuadro (`mathBox`, `mathAlign`, `mathBorderWidth`, color `mathBorder`).
+- Cuadros de carpeta: CSS con `:has()` generado por `buildFolderCss` en un `<style data-bv-folders>`; `folderBoxes` es local; menú contextual, comando, `FolderBoxModal`, seguimiento de renombrado y borrado.
+- El explorador virtual dejaba filas sin pintar tras el arranque con cuadros: `watchExplorers` observa su tamaño (API interna `view.tree.infinityScroll`).
+- Alineación: selector de bóveda (Obsidian le daba `width:100%` y sobresalía), cinta, pestañas, botones laterales y de ventana, barra de estado y sangría del explorador (`padding-inline-start: 24px`).
+- Estudio de calibración: 8 pestañas, tarjetas por ajuste, botones fijos abajo, muestras de tabla/fórmula/carpeta.
+- Verificado: build, `npm test` (19/19), `npm run check`; en Obsidian 1.15.1 Flatpak **sin ventana** (`--ozone-platform=headless`, perfil y bóveda temporales `obsidian-integration-test`, tema Blackbird, control por DevTools): capturas de lectura, edición, estilos de tabla, estudio, menú contextual, tres arranques y `tests/obsidian-appearance-smoke.js` (16) y `tests/obsidian-smoke.js` (13) sin fallos.
+- Pendiente: mirarlo en las bóvedas reales tras recargar el plugin (el escritorio Claude estaba activo). No se probó tema claro, móvil ni ventanas emergentes con cuadros de carpeta.
+
 ## 1.4.1 · 2026-12-02
 - Correcciones comprobadas en Obsidian 1.15.1 (Flatpak, Wayland, ventana sin marco, tema Blackbird):
   - Enlaces en vista previa en vivo con barras rojas a los lados: el marco de imágenes alcanzaba los `<img class="cm-widgetBuffer">` de CodeMirror. El marco se limita a vista de lectura e `.image-embed`.

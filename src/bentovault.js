@@ -102,6 +102,8 @@ function makeColors(accent, base) {
     tableHeaderText: text,
     tableStripeBg: mix(bg, text, 0.035),
     tableBorder: border,
+    mathBorder: accent,
+    folderBorder: accent,
   };
 }
 
@@ -152,6 +154,29 @@ const GLASS_CALIBRATION_PROFILES = {
   },
 };
 
+/** Estilos de tabla: [nombre, descripción]. Cada uno admite también la clase por nota «bv-tabla-…». */
+const TABLE_STYLES = {
+  header: ["Solo encabezado", "Resalta la fila superior; el resto, uniforme."],
+  uniform: ["Uniforme", "Todas las filas iguales, sin resaltados."],
+  striped: ["Filas alternas", "Encabezado resaltado y filas intercaladas."],
+  column: ["Primera columna", "Resalta la columna de la izquierda."],
+  cross: ["Encabezado y columna", "Resalta la fila superior y la primera columna."],
+  grid: ["Cuadrícula", "Encabezado resaltado y líneas en todas las celdas."],
+  lines: ["Solo líneas", "Sin rellenos: una línea entre filas."],
+};
+const ACTIVE_LINE_STYLES = { box: "Cuadro con marco", bar: "Barra lateral", subtle: "Resaltado tenue", none: "Sin resaltar" };
+const FOLDER_MODES = {
+  assigned: "Solo las carpetas que yo elija",
+  top: "Todas las carpetas principales",
+  all: "Todas las carpetas y subcarpetas",
+  off: "Desactivados",
+};
+/** Colores rápidos para asignar a una carpeta ("" = color general de carpeta). */
+const FOLDER_COLORS = [
+  ["", "Color general"], ["#ff1744", "Rojo"], ["#ff9100", "Naranja"], ["#ffd600", "Amarillo"], ["#00e676", "Verde"],
+  ["#00e5ff", "Cian"], ["#448aff", "Azul"], ["#b388ff", "Violeta"], ["#ff80ab", "Rosa"], ["#e0e0e0", "Gris"],
+];
+
 const DEFAULT_SETTINGS = {
   enabled: true,
   scope: "both", // both | dark | light
@@ -200,10 +225,24 @@ const DEFAULT_SETTINGS = {
 
   bento: { callouts: true, quotes: true, code: true, tables: false, embeds: true, images: true, hover: true },
 
+  amoledBoxes: true,
+  activeLineStyle: "box", // box | bar | subtle | none
+  mathBox: true,
+  mathAlign: "center", // center | left
+  mathBorderWidth: 1.5,
+
+  folderMode: "assigned", // assigned | top | all | off
+  folderBorderWidth: 1.5,
+  folderRadius: 12,
+  folderGap: 6,
+  folderFill: 7,
+  folderBoxes: {}, // ruta → color ("" = color general); local de la bóveda
+
   previewCollapsed: false,
   modules: { tables: true, code: true },
   tableDesign: true,
-  tableStripes: true,
+  tableStyle: "striped",
+  tableFullWidth: false,
   tableCellPadding: 8,
   presets: {},
 };
@@ -233,6 +272,8 @@ const COLOR_LABELS = {
   tableHeaderText: ["Texto del encabezado de tabla", ""],
   tableStripeBg: ["Fondo de filas alternas", ""],
   tableBorder: ["Bordes de las tablas", ""],
+  mathBorder: ["Marco de fórmulas $$", "Borde del cuadro de las fórmulas en bloque."],
+  folderBorder: ["Color general de carpetas", "Cuadros de carpeta sin color propio."],
 };
 
 const COLOR_GROUPS = [
@@ -242,6 +283,7 @@ const COLOR_GROUPS = [
   ["Texto y enlaces", ["text", "link"]],
   ["Bloques de código e imágenes", ["codeBg", "codeText", "codeBorder", "imageBorder"]],
   ["Colores de tablas", ["tableHeaderBg", "tableHeaderText", "tableStripeBg", "tableBorder"]],
+  ["Fórmulas y carpetas", ["mathBorder", "folderBorder"]],
   ["Citas", ["quoteBorder", "quoteBg", "quoteText"]],
   ["Etiquetas", ["tagBg", "tagText"]],
 ];
@@ -251,6 +293,13 @@ const FONT_SUGGESTIONS = [
   "Source Sans 3", "Source Serif 4", "IBM Plex Sans", "IBM Plex Serif", "Atkinson Hyperlegible",
   "Georgia", "Times New Roman", "Liberation Serif", "Literata",
   "JetBrains Mono", "Fira Code", "Cascadia Code", "Iosevka", "Noto Sans Mono", "DejaVu Sans Mono",
+];
+
+const STATE_CLASSES = [
+  "bv-table-design", "bv-table-full", "bv-glass", "bv-glass-native", "bv-rounded-panels", "bv-modern-ui",
+  "bv-amoled-boxes", "bv-math-box",
+  ...["header", "uniform", "striped", "column", "cross", "grid", "lines"].map((id) => "bv-ts-" + id),
+  ...["box", "bar", "subtle", "none"].map((id) => "bv-line-" + id),
 ];
 
 const BODY_CLASSES = {
@@ -281,6 +330,8 @@ function sanitizeTheme(src) {
   const colors = {};
   const oc = o.colors && typeof o.colors === "object" ? o.colors : {};
   for (const k of COLOR_KEYS) colors[k] = normHex(oc[k]) || d.colors[k];
+  // Temas anteriores a 1.5: los marcos nuevos heredan su acento.
+  for (const k of ["mathBorder", "folderBorder"]) if (!normHex(oc[k])) colors[k] = colors.accent;
   const ob = o.bento && typeof o.bento === "object" ? o.bento : {};
   const bento = {};
   for (const k of Object.keys(d.bento)) bento[k] = typeof ob[k] === "boolean" ? ob[k] : d.bento[k];
@@ -327,9 +378,31 @@ function sanitizeTheme(src) {
     glow: num(o.glow, d.glow, 0, 1),
     bento,
     tableDesign: typeof o.tableDesign === "boolean" ? o.tableDesign : d.tableDesign,
-    tableStripes: typeof o.tableStripes === "boolean" ? o.tableStripes : d.tableStripes,
+    // Antes de 1.5 solo existía el interruptor «Filas alternas».
+    tableStyle: Object.prototype.hasOwnProperty.call(TABLE_STYLES, o.tableStyle) ? o.tableStyle : o.tableStripes === false ? "header" : d.tableStyle,
+    tableFullWidth: typeof o.tableFullWidth === "boolean" ? o.tableFullWidth : d.tableFullWidth,
     tableCellPadding: num(o.tableCellPadding, d.tableCellPadding, 2, 24),
+    amoledBoxes: typeof o.amoledBoxes === "boolean" ? o.amoledBoxes : d.amoledBoxes,
+    activeLineStyle: Object.prototype.hasOwnProperty.call(ACTIVE_LINE_STYLES, o.activeLineStyle) ? o.activeLineStyle : d.activeLineStyle,
+    mathBox: typeof o.mathBox === "boolean" ? o.mathBox : d.mathBox,
+    mathAlign: ["center", "left"].includes(o.mathAlign) ? o.mathAlign : d.mathAlign,
+    mathBorderWidth: num(o.mathBorderWidth, d.mathBorderWidth, 0, 4),
+    folderMode: Object.prototype.hasOwnProperty.call(FOLDER_MODES, o.folderMode) ? o.folderMode : d.folderMode,
+    folderBorderWidth: num(o.folderBorderWidth, d.folderBorderWidth, 0, 4),
+    folderRadius: num(o.folderRadius, d.folderRadius, 0, 28),
+    folderGap: num(o.folderGap, d.folderGap, 0, 16),
+    folderFill: num(o.folderFill, d.folderFill, 0, 40),
   };
+}
+/** Valida el mapa ruta → color de los cuadros de carpeta. */
+function sanitizeFolderBoxes(src) {
+  const out = {};
+  if (!src || typeof src !== "object" || Array.isArray(src)) return out;
+  for (const [path, color] of Object.entries(src).slice(0, 500)) {
+    if (!path || path === "/" || path.length > 1000 || path === "__proto__") continue;
+    out[path] = normHex(color) || "";
+  }
+  return out;
 }
 function sanitizeSettings(src) {
   const theme = sanitizeTheme(src);
@@ -342,6 +415,7 @@ function sanitizeSettings(src) {
     glassImage: typeof src?.glassImage === "string" && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(src.glassImage) && src.glassImage.length <= 4 * 1024 * 1024 + 64
       ? src.glassImage : "",
     previewCollapsed: !!(src && src.previewCollapsed),
+    folderBoxes: sanitizeFolderBoxes(src?.folderBoxes),
     modules: Object.fromEntries(Object.keys(DEFAULT_SETTINGS.modules).map((key) => [key,
       typeof src?.modules?.[key] === "boolean" ? src.modules[key] : DEFAULT_SETTINGS.modules[key]])),
     presets,
@@ -501,7 +575,12 @@ function buildVars(s) {
     "--bv-image-border": c.imageBorder,
     "--bv-image-border-rgb": rgbList(c.imageBorder),
     "--bv-image-border-width": s.imageBorderWidth + "px",
-    "--bv-card-bg": rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
+    "--bv-card-bg": s.amoledBoxes ? "#000000" : rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
+    "--bv-box-bg": s.amoledBoxes ? "#000000" : c.bgSecondary,
+    "--bv-math-border": c.mathBorder,
+    "--bv-math-border-rgb": rgbList(c.mathBorder),
+    "--bv-math-border-width": s.mathBorderWidth + "px",
+    "--bv-math-align": s.mathAlign,
     "--bv-card-border": c.border,
     "--bv-card-radius": s.cardRadius + "px",
     "--bv-card-pad": s.cardPadding + "px",
@@ -514,6 +593,11 @@ function buildVars(s) {
     v[`--h${i + 1}-color`] = c["h" + (i + 1)];
     v[`--h${i + 1}-size`] = s.headingSizes[i] + "em";
     v[`--h${i + 1}-weight`] = String(s.headingWeight);
+  }
+  if (s.amoledBoxes) {
+    v["--code-background"] = "#000000";
+    v["--blockquote-background-color"] = "#000000";
+    v["--background-modifier-form-field"] = "#000000";
   }
   if (s.fontSize > 0) v["--font-text-size"] = s.fontSize + "px";
   if (s.fontInterface) {
@@ -530,6 +614,51 @@ function buildVars(s) {
   }
 
   return v;
+}
+
+/* =========================================================
+   Cuadros de carpeta del explorador
+   ========================================================= */
+/** Escapa una ruta para usarla entre comillas en un selector CSS. */
+function cssString(text) {
+  return String(text).replace(/["\\\n\r\f<>]/g, (ch) => "\\" + ch.codePointAt(0).toString(16) + " ");
+}
+
+/**
+ * Hoja de estilo de los cuadros de carpeta. El cuadro es el propio elemento de la
+ * carpeta, así que al desplegarla crece y envuelve todas sus notas y subcarpetas.
+ * Se selecciona con :has() para sobrevivir al repintado virtual del explorador.
+ */
+function buildFolderCss(s) {
+  if (!s.enabled || s.folderMode === "off") return "";
+  const base = effectiveColors(s).folderBorder;
+  const scope = "body.bentovault-on .nav-files-container";
+  const folder = (title) => `${scope} .tree-item.nav-folder:has(> .nav-folder-title${title})`;
+  const groups = [];
+  if (s.folderMode === "all") groups.push({ selector: folder('[data-path]:not([data-path="/"])'), color: base });
+  if (s.folderMode === "top") groups.push({ selector: folder('[data-path]:not([data-path*="/"])'), color: base });
+  for (const [path, color] of Object.entries(s.folderBoxes || {})) {
+    groups.push({ selector: folder(`[data-path="${cssString(path)}"]`), color: color || base });
+  }
+  const fill = s.folderFill / 100;
+  return groups.map(({ selector, color }) => {
+    const rgb = rgbList(color);
+    return `${selector} {
+  margin-block: ${s.folderGap}px;
+  padding: 2px 3px;
+  border: ${s.folderBorderWidth}px solid rgba(${rgb}, 0.6);
+  border-radius: ${s.folderRadius}px;
+  background: linear-gradient(rgba(${rgb}, ${fill}), rgba(${rgb}, ${fill})), var(--bv-box-bg, #000000);
+  overflow: clip;
+}
+/* Obsidian estira las filas anidadas hacia la izquierda; el cuadro las recorta. */
+${selector} .tree-item-self::before { display: none; }
+${selector}:not(.is-collapsed) { padding-bottom: 5px; }
+${selector} > .nav-folder-title { font-weight: 600; margin-block: 1px !important; }
+${selector} > .nav-folder-title .collapse-icon { color: rgb(${rgb}); }
+${selector}:not(.is-collapsed) > .nav-folder-title { background-color: rgba(${rgb}, ${Math.min(0.5, fill + 0.1)}); }
+${selector} > .nav-folder-children { border-left-color: rgba(${rgb}, 0.35); }`;
+  }).join("\n");
 }
 
 /* =========================================================
@@ -634,6 +763,31 @@ class BentoVaultPlugin extends Plugin {
       },
     });
 
+    this.addCommand({
+      id: "cuadro-carpeta-actual",
+      name: "Cuadro de la carpeta de la nota activa",
+      checkCallback: (checking) => {
+        const folder = this.app.workspace.getActiveFile()?.parent;
+        if (!folder || !folder.path || folder.path === "/") return false;
+        if (!checking) new FolderBoxModal(this.app, this, folder.path).open();
+        return true;
+      },
+    });
+
+    // Clic derecho sobre una carpeta del explorador.
+    this.registerEvent(
+      this.app.workspace.on("file-menu", (menu, file) => {
+        if (!file || !file.children || !file.path || file.path === "/") return;
+        const boxed = Object.prototype.hasOwnProperty.call(this.settings.folderBoxes, file.path);
+        menu.addItem((item) => item.setTitle(boxed ? "Cambiar cuadro de carpeta…" : "Poner cuadro de carpeta…")
+          .setIcon("square-dashed").onClick(() => new FolderBoxModal(this.app, this, file.path).open()));
+        if (boxed) menu.addItem((item) => item.setTitle("Quitar cuadro de carpeta").setIcon("square-x")
+          .onClick(() => this.removeFolderBox(file.path)));
+      })
+    );
+    this.registerEvent(this.app.vault.on("rename", (file, oldPath) => this.moveFolderBoxes(oldPath, file.path)));
+    this.registerEvent(this.app.vault.on("delete", (file) => this.moveFolderBoxes(file.path, null)));
+
     // Ventanas emergentes (popout): inyectar también allí.
     this.registerEvent(
       this.app.workspace.on("window-open", (win) => {
@@ -652,6 +806,9 @@ class BentoVaultPlugin extends Plugin {
       })
     );
 
+    // El explorador puede crearse o recrearse después del arranque.
+    this.registerEvent(this.app.workspace.on("layout-change", () => this.watchExplorers()));
+
     // Cambios de tema, modo claro/oscuro, acento o fuentes.
     this.registerEvent(this.app.workspace.on("css-change", () => this.applyStyles()));
 
@@ -661,6 +818,7 @@ class BentoVaultPlugin extends Plugin {
     this.app.workspace.onLayoutReady(() => {
       this.app.workspace.iterateAllLeaves((leaf) => this.addDoc(leaf.view.containerEl.ownerDocument));
       this.applyStyles();
+      this.remeasureExplorer();
     });
   }
 
@@ -679,8 +837,10 @@ class BentoVaultPlugin extends Plugin {
     if (!written || !doc.body) return;
     writeVars(doc.body, written, {});
     doc.body.classList.remove("bentovault-on");
-    doc.body.classList.remove("bv-table-design", "bv-table-stripes", "bv-glass", "bv-glass-native", "bv-rounded-panels", "bv-modern-ui");
+    doc.body.classList.remove(...STATE_CLASSES);
     doc.querySelector("[data-bv-glass-background]")?.remove();
+    this.folderStyles?.get(doc)?.remove();
+    this.folderStyles?.delete(doc);
     for (const cls of Object.values(BODY_CLASSES)) doc.body.classList.remove(cls);
   }
 
@@ -703,10 +863,98 @@ class BentoVaultPlugin extends Plugin {
       body.classList.toggle("bv-modern-ui", active && s.modernUi);
       this.syncGlassBackground(doc, active && s.glass && !glassNative);
       body.classList.toggle("bv-table-design", active && s.tableDesign);
-      body.classList.toggle("bv-table-stripes", active && s.tableStripes);
+      body.classList.toggle("bv-table-full", active && s.tableDesign && s.tableFullWidth);
+      for (const id of Object.keys(TABLE_STYLES)) body.classList.toggle("bv-ts-" + id, active && s.tableDesign && s.tableStyle === id);
+      body.classList.toggle("bv-amoled-boxes", active && s.amoledBoxes);
+      for (const id of Object.keys(ACTIVE_LINE_STYLES)) body.classList.toggle("bv-line-" + id, active && s.activeLineStyle === id);
+      body.classList.toggle("bv-math-box", active && s.mathBox);
+      this.syncFolderStyle(doc, active ? buildFolderCss(s) : "");
       for (const [k, cls] of Object.entries(BODY_CLASSES)) body.classList.toggle(cls, !!s.bento[k]);
       writeVars(body, written, active ? vars : {});
     }
+  }
+
+  syncFolderStyle(doc, css) {
+    this.folderStyles = this.folderStyles || new Map();
+    let el = this.folderStyles.get(doc);
+    if (!css || !doc.head) {
+      this.folderStyles.delete(doc);
+      if (el) {
+        el.remove();
+        this.remeasureExplorer();
+      }
+      return;
+    }
+    if (!el) {
+      el = doc.createElement("style");
+      el.setAttribute("data-bv-folders", "");
+      doc.head.appendChild(el);
+      this.folderStyles.set(doc, el);
+    }
+    if (el.textContent !== css) {
+      el.textContent = css;
+      this.remeasureExplorer();
+    }
+  }
+
+  explorerScrollers() {
+    // API interna del explorador: si cambia, se vuelve a medir solo al plegar o desplazar.
+    return (this.app?.workspace?.getLeavesOfType?.("file-explorer") || [])
+      .map((leaf) => leaf.view?.tree?.infinityScroll)
+      .filter((scroller) => scroller?.invalidateAll && scroller.scrollEl);
+  }
+
+  /**
+   * El explorador solo pinta las filas visibles y no siempre se entera de que ha
+   * crecido tras el arranque: con cuadros (filas más altas) quedaban sin pintar.
+   */
+  watchExplorers() {
+    this.watched = this.watched || new WeakSet();
+    for (const scroller of this.explorerScrollers()) {
+      const el = scroller.scrollEl;
+      const Observer = (el.win || el.ownerDocument?.defaultView)?.ResizeObserver;
+      if (this.watched.has(scroller) || !Observer) continue;
+      this.watched.add(scroller);
+      const observer = new Observer(() => {
+        if (el.clientHeight && el.clientHeight !== scroller.height) scroller.onResize?.();
+      });
+      observer.observe(el);
+      this.register(() => observer.disconnect());
+    }
+  }
+
+  /** Los cuadros cambian el alto de las filas: el explorador debe volver a medirlas. */
+  remeasureExplorer() {
+    this.watchExplorers();
+    for (const scroller of this.explorerScrollers()) scroller.invalidateAll();
+  }
+
+  setFolderBox(path, color) {
+    if (!path || path === "/") return;
+    this.settings.folderBoxes = sanitizeFolderBoxes(Object.assign({}, this.settings.folderBoxes, { [path]: color || "" }));
+    if (this.settings.folderMode === "off") this.settings.folderMode = "assigned";
+    this.applyAndSave();
+  }
+
+  removeFolderBox(path) {
+    delete this.settings.folderBoxes[path];
+    this.applyAndSave();
+  }
+
+  /** Sigue renombrados y borrados (newPath = null) de una carpeta y sus subcarpetas. */
+  moveFolderBoxes(oldPath, newPath) {
+    const out = {};
+    let changed = false;
+    for (const [path, color] of Object.entries(this.settings.folderBoxes)) {
+      if (path !== oldPath && !path.startsWith(oldPath + "/")) out[path] = color;
+      else {
+        changed = true;
+        if (newPath) out[newPath + path.slice(oldPath.length)] = color;
+      }
+    }
+    if (!changed) return;
+    this.settings.folderBoxes = out;
+    this.applyAndSave();
   }
 
   syncGlassBackground(doc, active) {
@@ -738,9 +986,15 @@ class BentoVaultPlugin extends Plugin {
     return sanitizeTheme(this.settings);
   }
 
+  /** Datos propios de esta instalación: no viajan en temas ni presets. */
+  localData() {
+    const { presets, previewCollapsed, modules, glassImage, folderBoxes } = this.settings;
+    return { presets, previewCollapsed, modules, glassImage, folderBoxes };
+  }
+
   loadTheme(theme) {
     const t = sanitizeTheme(theme);
-    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules, glassImage: this.settings.glassImage };
+    const keep = this.localData();
     this.settings = Object.assign(t, keep);
     this.applyAndSave();
   }
@@ -756,7 +1010,7 @@ class BentoVaultPlugin extends Plugin {
   }
 
   resetAll() {
-    const keep = { presets: this.settings.presets, previewCollapsed: this.settings.previewCollapsed, modules: this.settings.modules, glassImage: this.settings.glassImage };
+    const keep = this.localData();
     this.settings = Object.assign(clone(DEFAULT_SETTINGS), keep);
     this.applyAndSave();
   }
@@ -1068,6 +1322,120 @@ function renderGlassSettings(plugin, container, onRefresh) {
     () => s.panelGap, v => { s.panelGap = v; }, 0, 20, 1, v => v + " px");
 }
 
+function renderTableSettings(plugin, container, onRefresh) {
+  const s = plugin.settings;
+  new Setting(container).setName("📊 Aspecto de las tablas").setHeading();
+  toggleSetting(plugin, container, "Personalizar tablas", "Lectura y tablas renderizadas de Vista previa en vivo.",
+    () => s.tableDesign, (v) => (s.tableDesign = v), onRefresh);
+  container.createDiv({ cls: "bv-chip-label", text: "Estilo de tabla" });
+  const grid = container.createDiv({ cls: "bv-table-grid" });
+  for (const [id, [name, desc]] of Object.entries(TABLE_STYLES)) {
+    const card = grid.createEl("button", {
+      cls: "bv-table-card" + (s.tableStyle === id ? " is-active" : ""),
+      attr: { type: "button", "aria-label": desc, "data-bv-table-card": id },
+    });
+    const mini = card.createDiv({ cls: "bv-mini-table" });
+    for (let i = 0; i < 9; i++) mini.createSpan();
+    card.createDiv({ cls: "bv-table-card-name", text: name });
+    card.addEventListener("click", () => {
+      s.tableStyle = id;
+      s.tableDesign = true;
+      plugin.applyAndSave();
+      if (onRefresh) onRefresh();
+    });
+  }
+  container.createDiv({ cls: "bv-section-desc bv-hint", text:
+    "Para una nota concreta añade en sus propiedades «cssclasses»: bv-tabla-encabezado, bv-tabla-uniforme, bv-tabla-alternas, bv-tabla-columna, bv-tabla-cruz, bv-tabla-cuadricula o bv-tabla-lineas." });
+  toggleSetting(plugin, container, "Tarjeta redondeada", "Contorno exterior con esquinas redondeadas.", () => s.bento.tables, (v) => (s.bento.tables = v));
+  toggleSetting(plugin, container, "Ocupar todo el ancho", "La tabla se extiende hasta el ancho de la nota.", () => s.tableFullWidth, (v) => (s.tableFullWidth = v));
+  sliderSetting(plugin, container, "Espaciado de celdas", "", () => s.tableCellPadding, (v) => (s.tableCellPadding = v), 2, 24, 1, (v) => v + " px");
+  for (const k of ["tableHeaderBg", "tableHeaderText", "tableStripeBg", "tableBorder"]) colorSetting(plugin, container, k);
+}
+
+function renderBoxSettings(plugin, container, onRefresh) {
+  const s = plugin.settings;
+  new Setting(container).setName("⬛ Cuadros de texto").setHeading();
+  toggleSetting(plugin, container, "Fondo AMOLED en los cuadros", "Negro puro en línea activa, código, citas, callouts, tablas, fórmulas, propiedades y campos de texto, también en modo cristal.",
+    () => s.amoledBoxes, (v) => (s.amoledBoxes = v), onRefresh);
+  new Setting(container)
+    .setName("Línea o párrafo en edición")
+    .setDesc("Cómo se marca el cuadro donde está el cursor.")
+    .addDropdown((d) => d.addOptions(ACTIVE_LINE_STYLES).setValue(s.activeLineStyle)
+      .onChange((v) => { s.activeLineStyle = v; plugin.applyAndSave(); }));
+  new Setting(container).setName("∑ Fórmulas en bloque ($$)").setHeading();
+  toggleSetting(plugin, container, "Cuadro para fórmulas", "Enmarca las fórmulas $$ … $$ en lectura y Vista previa en vivo.",
+    () => s.mathBox, (v) => (s.mathBox = v), onRefresh);
+  new Setting(container)
+    .setName("Alineación de la fórmula")
+    .addDropdown((d) => d.addOptions({ center: "Centrada", left: "A la izquierda" }).setValue(s.mathAlign)
+      .onChange((v) => { s.mathAlign = v; plugin.applyAndSave(); }));
+  sliderSetting(plugin, container, "Grosor del marco de fórmulas", "", () => s.mathBorderWidth, (v) => (s.mathBorderWidth = v), 0, 4, 0.5, (v) => v + " px");
+  colorSetting(plugin, container, "mathBorder");
+}
+
+/** Muestras de color para una carpeta: rápidas y personalizada. */
+function renderFolderColors(plugin, container, path, onChange) {
+  const current = plugin.settings.folderBoxes[path];
+  const row = container.createDiv({ cls: "bv-dot-row" });
+  for (const [hex, name] of FOLDER_COLORS) {
+    const dot = row.createEl("button", {
+      cls: "bv-dot" + (current === hex ? " is-active" : "") + (hex ? "" : " bv-dot-theme"),
+      attr: { type: "button", "aria-label": name },
+    });
+    if (hex) dot.style.setProperty("--bv-dot", hex);
+    dot.addEventListener("click", () => { plugin.setFolderBox(path, hex); onChange(); });
+  }
+  const custom = row.createEl("input", { cls: "bv-dot-custom", attr: { type: "color", "aria-label": "Color personalizado" } });
+  custom.value = current || plugin.settings.colors.folderBorder;
+  custom.addEventListener("change", () => { plugin.setFolderBox(path, custom.value); onChange(); });
+}
+
+function folderPaths(app) {
+  return (app.vault.getAllLoadedFiles?.() || [])
+    .filter((f) => f.children && f.path && f.path !== "/")
+    .map((f) => f.path)
+    .sort((a, b) => a.localeCompare(b, "es", { numeric: true }));
+}
+
+function renderFolderSettings(plugin, container, onRefresh) {
+  const s = plugin.settings;
+  const refresh = () => { if (onRefresh) onRefresh(); };
+  new Setting(container).setName("📁 Cuadros de carpeta").setHeading();
+  container.createDiv({ cls: "bv-section-desc", text:
+    "El cuadro envuelve la carpeta y crece al desplegarla, con todas sus notas dentro. También puedes hacer clic derecho sobre una carpeta → «Poner cuadro de carpeta…»." });
+  new Setting(container)
+    .setName("Qué carpetas llevan cuadro")
+    .setDesc("Las que asignes abajo conservan su color en cualquier modo.")
+    .addDropdown((d) => d.addOptions(FOLDER_MODES).setValue(s.folderMode)
+      .onChange((v) => { s.folderMode = v; plugin.applyAndSave(); }));
+
+  const free = folderPaths(plugin.app).filter((p) => !Object.prototype.hasOwnProperty.call(s.folderBoxes, p));
+  if (free.length) {
+    let chosen = free[0];
+    new Setting(container)
+      .setName("Asignar un cuadro")
+      .addDropdown((d) => {
+        for (const p of free) d.addOption(p, p);
+        d.setValue(chosen).onChange((v) => (chosen = v));
+      })
+      .addButton((b) => b.setButtonText("Añadir").setCta().onClick(() => { plugin.setFolderBox(chosen, ""); refresh(); }));
+  }
+  for (const path of Object.keys(s.folderBoxes)) {
+    const card = container.createDiv({ cls: "bv-folder-card" });
+    const head = card.createDiv({ cls: "bv-folder-card-head" });
+    head.createSpan({ cls: "bv-folder-card-name", text: "📁 " + path });
+    const remove = head.createEl("button", { text: "Quitar", attr: { type: "button" } });
+    remove.addEventListener("click", () => { plugin.removeFolderBox(path); refresh(); });
+    renderFolderColors(plugin, card, path, refresh);
+  }
+
+  sliderSetting(plugin, container, "Tinte del interior", "0 % = interior negro o del fondo de los cuadros.", () => s.folderFill, (v) => (s.folderFill = v), 0, 40, 1, (v) => v + " %");
+  sliderSetting(plugin, container, "Grosor del marco", "", () => s.folderBorderWidth, (v) => (s.folderBorderWidth = v), 0, 4, 0.5, (v) => v + " px");
+  sliderSetting(plugin, container, "Radio de las esquinas", "", () => s.folderRadius, (v) => (s.folderRadius = v), 0, 28, 1, (v) => v + " px");
+  sliderSetting(plugin, container, "Separación entre cuadros", "", () => s.folderGap, (v) => (s.folderGap = v), 0, 16, 1, (v) => v + " px");
+  colorSetting(plugin, container, "folderBorder");
+}
+
 function renderSwatches(plugin, container, onApply) {
   const grid = container.createDiv({ cls: "bv-swatches" });
   for (const p of PALETTES) {
@@ -1091,7 +1459,7 @@ function renderPreview(container) {
   const bar = pv.createDiv({ cls: "bv-preview-windowbar" });
   bar.createSpan({ cls: "bv-preview-tab is-active", text: "Arquitectura Bento" });
   bar.createSpan({ cls: "bv-preview-tab", text: "Calibración cristal" });
-  bar.createSpan({ cls: "bv-preview-pill", text: "v1.4" });
+  bar.createSpan({ cls: "bv-preview-pill", text: "v1.5" });
   for (let i = 1; i <= 6; i++) pv.createEl("h" + i, { text: `Título H${i}` });
   const p = pv.createEl("p");
   p.appendText("Texto normal con un ");
@@ -1120,6 +1488,27 @@ function renderPreview(container) {
   };
   callout("note", "Tarjeta bento", "Los callouts se muestran como tarjetas con radio, borde y brillo.");
   callout("tip", "Consejo", "Usa > [!bento] para agrupar tarjetas en rejilla.");
+
+  const table = pv.createDiv({ attr: { "data-bv-sample": "tables" } }).createEl("table");
+  const headRow = table.createEl("thead").createEl("tr");
+  for (const t of ["Archivo", "Extensión", "Criterio"]) headRow.createEl("th", { text: t });
+  const tbody = table.createEl("tbody");
+  for (const row of [["plugin.json", "20–100", "Mínimo"], ["README.md", "200–800", "General"], ["SKILL.md", "500–2000", "Principal"]]) {
+    const tr = tbody.createEl("tr");
+    for (const t of row) tr.createEl("td", { text: t });
+  }
+
+  const math = pv.createDiv({ cls: "math math-block", attr: { "data-bv-sample": "boxes" } });
+  if (obsidian.renderMath) {
+    math.appendChild(obsidian.renderMath("E = mc^2 \\qquad \\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}", true));
+    obsidian.finishRenderMath?.();
+  } else math.setText("E = mc²");
+
+  const tree = pv.createDiv({ cls: "bv-preview-folders", attr: { "data-bv-sample": "folders" } });
+  const box = tree.createDiv({ cls: "bv-preview-folder" });
+  box.createDiv({ cls: "bv-preview-folder-title", text: "⌄ 03 Notes" });
+  for (const t of ["Ideas", "Inversiones", "Logos"]) box.createDiv({ cls: "bv-preview-folder-note", text: t });
+  tree.createDiv({ cls: "bv-preview-folder" }).createDiv({ cls: "bv-preview-folder-title", text: "› 02 Research" });
 
   const split = pv.createDiv({ cls: "bv-preview-split" });
   const side = split.createDiv({ cls: "bv-preview-side" });
@@ -1164,6 +1553,34 @@ class ConfirmModal extends Modal {
 }
 
 /* =========================================================
+   Cuadro de una carpeta
+   ========================================================= */
+class FolderBoxModal extends Modal {
+  constructor(app, plugin, path) {
+    super(app);
+    this.plugin = plugin;
+    this.path = path;
+  }
+  onOpen() {
+    this.modalEl.addClass("bv-folder-modal");
+    this.titleEl.setText("Cuadro de «" + this.path + "»");
+    if (!Object.prototype.hasOwnProperty.call(this.plugin.settings.folderBoxes, this.path)) this.plugin.setFolderBox(this.path, "");
+    this.render();
+  }
+  render() {
+    this.contentEl.empty();
+    this.contentEl.createDiv({ cls: "bv-section-desc", text: "Elige el color. El cuadro se aplica al momento en el explorador." });
+    renderFolderColors(this.plugin, this.contentEl, this.path, () => this.render());
+    new Setting(this.contentEl)
+      .addButton((b) => b.setButtonText("Quitar cuadro").setWarning().onClick(() => { this.plugin.removeFolderBox(this.path); this.close(); }))
+      .addButton((b) => b.setButtonText("Listo").setCta().onClick(() => this.close()));
+  }
+  onClose() {
+    this.contentEl.empty();
+  }
+}
+
+/* =========================================================
    Panel rápido (modal)
    ========================================================= */
 class QuickPanelModal extends Modal {
@@ -1174,7 +1591,7 @@ class QuickPanelModal extends Modal {
   }
   onOpen() {
     this.modalEl.addClass("bv-quick-modal");
-    this.titleEl.setText("BentoVault 1.4 · Estudio de calibración");
+    this.titleEl.setText("BentoVault 1.5 · Estudio de calibración");
     this.render();
   }
   onClose() {
@@ -1183,14 +1600,17 @@ class QuickPanelModal extends Modal {
   render() {
     const pl = this.plugin;
     const s = pl.settings;
-    const scroll = this.controls ? this.controls.scrollTop : 0;
+    const scroll = this.controls && this.renderedTab === this.activeTab ? this.controls.scrollTop : 0;
     this.contentEl.empty();
 
     const tabs = [
       ["glass", "🪟 Cristal"],
       ["ui", "✨ Interfaz"],
       ["colors", "🎨 Colores"],
-      ["bento", "🧱 Bento y marcos"],
+      ["boxes", "⬛ Cuadros"],
+      ["tables", "📊 Tablas"],
+      ["folders", "📁 Carpetas"],
+      ["bento", "🧱 Bento"],
       ["presets", "💾 Presets"],
     ];
     const tabBar = this.contentEl.createDiv({ cls: "bv-tabs" });
@@ -1236,6 +1656,12 @@ class QuickPanelModal extends Modal {
         .setDesc("Generar a partir del acento.")
         .addButton((b) => b.setButtonText("Degradado").onClick(() => { pl.headingsFromAccent("gradient"); this.render(); }))
         .addButton((b) => b.setButtonText("Igual al acento").onClick(() => { pl.headingsFromAccent("flat"); this.render(); }));
+    } else if (this.activeTab === "boxes") {
+      renderBoxSettings(pl, ctl, () => this.render());
+    } else if (this.activeTab === "tables") {
+      renderTableSettings(pl, ctl, () => this.render());
+    } else if (this.activeTab === "folders") {
+      renderFolderSettings(pl, ctl, () => this.render());
     } else if (this.activeTab === "bento") {
       new Setting(ctl).setName("🧱 Código, imágenes y tarjetas bento").setHeading();
       toggleSetting(pl, ctl, "Callouts como tarjetas bento", "", () => s.bento.callouts, (v) => (s.bento.callouts = v));
@@ -1269,7 +1695,7 @@ class QuickPanelModal extends Modal {
       }
     }
 
-    const btns = ctl.createDiv({ cls: "bv-quick-buttons" });
+    const btns = this.contentEl.createDiv({ cls: "bv-quick-buttons" });
     const full = btns.createEl("button", { cls: "mod-cta", text: "Ajustes completos" });
     full.addEventListener("click", () => { this.close(); pl.openSettings(); });
     const rst = btns.createEl("button", { cls: "mod-warning", text: "Restablecer todo" });
@@ -1280,8 +1706,11 @@ class QuickPanelModal extends Modal {
       }).open()
     );
 
-    renderPreview(pvCol);
+    const preview = renderPreview(pvCol);
     ctl.scrollTop = scroll;
+    this.renderedTab = this.activeTab;
+    const sample = preview.querySelector?.(`[data-bv-sample="${this.activeTab}"]`);
+    if (sample) preview.scrollTop = Math.max(0, sample.offsetTop - preview.offsetTop - 12);
   }
 }
 
@@ -1331,10 +1760,9 @@ class BentoVaultSettingTab extends PluginSettingTab {
     renderPreview(pw);
 
     pl.integrations.render(el, () => this.refresh());
-    new Setting(el).setName("📊 Aspecto de las tablas").setHeading();
-    toggleSetting(pl, el, "Personalizar tablas", "Encabezados, bordes y espaciado en lectura y tablas renderizadas de Vista previa en vivo.", () => s.tableDesign, (v) => (s.tableDesign = v));
-    toggleSetting(pl, el, "Filas alternas", "Mejora el seguimiento visual entre columnas.", () => s.tableStripes, (v) => (s.tableStripes = v));
-    sliderSetting(pl, el, "Espaciado de celdas", "", () => s.tableCellPadding, (v) => (s.tableCellPadding = v), 2, 24, 1, (v) => v + "px");
+    renderTableSettings(pl, el, () => this.refresh());
+    renderBoxSettings(pl, el, () => this.refresh());
+    renderFolderSettings(pl, el, () => this.refresh());
 
     /* --- General --- */
     toggleSetting(pl, el, "Estilos activos", "Desactívalo para volver al tema tal cual, sin perder la configuración.", () => s.enabled, (v) => (s.enabled = v));
@@ -1357,6 +1785,8 @@ class BentoVaultSettingTab extends PluginSettingTab {
 
     /* --- Colores --- */
     for (const [title, keys] of COLOR_GROUPS) {
+      // Estos grupos ya tienen sus selectores en su propia sección.
+      if (title === "Colores de tablas" || title === "Fórmulas y carpetas") continue;
       new Setting(el).setName(title).setHeading();
       if (title === "Títulos") {
         new Setting(el)
@@ -1511,4 +1941,4 @@ class BentoVaultSettingTab extends PluginSettingTab {
 
 module.exports = BentoVaultPlugin;
 // Exportado para pruebas fuera de Obsidian (no afecta al plugin).
-module.exports._internals = { buildVars, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, GLASS_PRESETS, GLASS_CALIBRATION_PROFILES, makeColors, normHex };
+module.exports._internals = { buildVars, buildFolderCss, TABLE_STYLES, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, GLASS_PRESETS, GLASS_CALIBRATION_PROFILES, makeColors, normHex };

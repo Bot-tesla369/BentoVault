@@ -238,6 +238,9 @@ const DEFAULT_SETTINGS = {
   folderFill: 7,
   folderBoxes: {}, // ruta → color ("" = color general); local de la bóveda
 
+  useGlobal: true, // compartir ajustes entre bóvedas (escritorio)
+  sharedPath: "", // carpeta compartida; vacío = ~/.config/bentovault
+
   previewCollapsed: false,
   modules: { tables: true, code: true },
   tableDesign: true,
@@ -416,6 +419,8 @@ function sanitizeSettings(src) {
       ? src.glassImage : "",
     previewCollapsed: !!(src && src.previewCollapsed),
     folderBoxes: sanitizeFolderBoxes(src?.folderBoxes),
+    useGlobal: typeof src?.useGlobal === "boolean" ? src.useGlobal : DEFAULT_SETTINGS.useGlobal,
+    sharedPath: typeof src?.sharedPath === "string" ? src.sharedPath.slice(0, 500) : "",
     modules: Object.fromEntries(Object.keys(DEFAULT_SETTINGS.modules).map((key) => [key,
       typeof src?.modules?.[key] === "boolean" ? src.modules[key] : DEFAULT_SETTINGS.modules[key]])),
     presets,
@@ -454,6 +459,11 @@ function cssFont(name) {
     .filter(Boolean)
     .map((f) => (/^["'].*["']$/.test(f) || !/\s/.test(f) ? f : `"${f}"`))
     .join(", ");
+}
+
+/** El negro de los cuadros solo tiene sentido con fondo oscuro: con una paleta clara taparía el texto. */
+function blackBoxes(s) {
+  return s.amoledBoxes && !isLight(effectiveColors(s).bgPrimary);
 }
 
 function buildVars(s) {
@@ -575,8 +585,8 @@ function buildVars(s) {
     "--bv-image-border": c.imageBorder,
     "--bv-image-border-rgb": rgbList(c.imageBorder),
     "--bv-image-border-width": s.imageBorderWidth + "px",
-    "--bv-card-bg": s.amoledBoxes ? "#000000" : rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
-    "--bv-box-bg": s.amoledBoxes ? "#000000" : c.bgSecondary,
+    "--bv-card-bg": blackBoxes(s) ? "#000000" : rgba(c.bgSecondary === c.bgPrimary ? mix(c.bgPrimary, c.text, 0.03) : c.bgSecondary, s.cardOpacity),
+    "--bv-box-bg": blackBoxes(s) ? "#000000" : c.bgSecondary,
     "--bv-math-border": c.mathBorder,
     "--bv-math-border-rgb": rgbList(c.mathBorder),
     "--bv-math-border-width": s.mathBorderWidth + "px",
@@ -594,7 +604,7 @@ function buildVars(s) {
     v[`--h${i + 1}-size`] = s.headingSizes[i] + "em";
     v[`--h${i + 1}-weight`] = String(s.headingWeight);
   }
-  if (s.amoledBoxes) {
+  if (blackBoxes(s)) {
     v["--code-background"] = "#000000";
     v["--blockquote-background-color"] = "#000000";
     v["--background-modifier-form-field"] = "#000000";
@@ -697,12 +707,132 @@ function writeVars(el, written, vars) {
 }
 
 /* =========================================================
+   Configuración compartida entre bóvedas (escritorio)
+   ========================================================= */
+const SHARED_FILE = "settings.json";
+/** Datos propios de cada bóveda: rutas de carpetas y estado de la interfaz. */
+const VAULT_KEYS = ["folderBoxes", "previewCollapsed", "useGlobal", "sharedPath"];
+
+function isMap(v) {
+  return !!v && typeof v === "object" && !Array.isArray(v);
+}
+function same(a, b) {
+  if (a === b) return true;
+  if (Array.isArray(a)) return Array.isArray(b) && a.length === b.length && a.every((v, i) => same(v, b[i]));
+  if (!isMap(a) || !isMap(b)) return false;
+  const keys = Object.keys(a);
+  return keys.length === Object.keys(b).length && keys.every((k) => k in b && same(a[k], b[k]));
+}
+/**
+ * Fusión a tres bandas: lo que no cambié respecto a «base» se toma de «theirs», así
+ * dos bóvedas abiertas a la vez no se pisan ajustes distintos.
+ */
+function merge3(base, mine, theirs) {
+  if (same(mine, base)) return theirs;
+  if (same(theirs, base) || !isMap(mine) || !isMap(theirs)) return mine;
+  const out = {};
+  for (const key of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+    if (key === "__proto__") continue;
+    const value = merge3(isMap(base) ? base[key] : undefined, mine[key], theirs[key]);
+    if (value !== undefined) out[key] = value;
+  }
+  return out;
+}
+function sharedPart(settings) {
+  const out = clone(settings);
+  for (const key of VAULT_KEYS) delete out[key];
+  return out;
+}
+/** Une la parte compartida con la propia de la bóveda y valida el conjunto. */
+function combine(shared, vault) {
+  const own = {};
+  for (const key of VAULT_KEYS) own[key] = vault?.[key];
+  return sanitizeSettings(Object.assign({}, clone(DEFAULT_SETTINGS), shared, own));
+}
+
+function nodeModules() {
+  try {
+    if (typeof window === "undefined" || !window.require) return null;
+    return { fs: window.require("fs"), path: window.require("path"), os: window.require("os") };
+  } catch (error) {
+    return null;
+  }
+}
+
+/** Archivos JSON de una carpeta común a todas las bóvedas. */
+class SharedStore {
+  constructor(node, customDir) {
+    this.node = node;
+    const home = node.os.homedir();
+    const dir = (customDir || "").trim().replace(/^~(?=\/|$)/, home);
+    this.dir = dir && node.path.isAbsolute(dir) ? dir : node.path.join(home, ".config", "bentovault");
+    this.bases = new Map(); // archivo → último contenido que conoce quien lo usa
+  }
+
+  path(name) {
+    return this.node.path.join(this.dir, name);
+  }
+
+  /** { status: "ok" | "missing" | "error", data } */
+  read(name) {
+    try {
+      if (!this.node.fs.existsSync(this.path(name))) return { status: "missing" };
+      const data = JSON.parse(this.node.fs.readFileSync(this.path(name), "utf8"));
+      return isMap(data) ? { status: "ok", data } : { status: "error" };
+    } catch (error) {
+      console.error("BentoVault: no se pudo leer " + this.path(name), error);
+      return { status: "error" };
+    }
+  }
+
+  /**
+   * Escribe de forma atómica fusionando con cambios ajenos. Devuelve lo escrito,
+   * o null si el archivo está dañado (no se sobrescribe).
+   */
+  write(name, data, { force = false } = {}) {
+    const current = this.read(name);
+    if (current.status === "error" && !force) return null;
+    const mine = clone(data);
+    const base = this.bases.get(name);
+    const merged = !force && current.status === "ok" && base ? merge3(base, mine, current.data) : mine;
+    if (current.status !== "ok" || !same(merged, current.data)) {
+      const { fs } = this.node;
+      fs.mkdirSync(this.dir, { recursive: true });
+      const tmp = `${this.path(name)}.${Date.now()}-${Math.random().toString(36).slice(2, 8)}.tmp`;
+      fs.writeFileSync(tmp, JSON.stringify(merged, null, 2) + "\n", "utf8");
+      fs.renameSync(tmp, this.path(name));
+    }
+    this.bases.set(name, mine);
+    return merged;
+  }
+
+  watch(name, onChange) {
+    const { fs } = this.node;
+    let timer = null;
+    try {
+      fs.mkdirSync(this.dir, { recursive: true });
+      const watcher = fs.watch(this.dir, (_event, file) => {
+        if (file && String(file) !== name) return;
+        clearTimeout(timer);
+        timer = setTimeout(onChange, 200);
+      });
+      return () => { clearTimeout(timer); watcher.close(); };
+    } catch (error) {
+      console.error("BentoVault: no se pudo observar " + this.dir, error);
+      return () => {};
+    }
+  }
+}
+
+/* =========================================================
    Plugin
    ========================================================= */
 class BentoVaultPlugin extends Plugin {
   async onload() {
-    this.settings = sanitizeSettings(Object.assign({}, clone(DEFAULT_SETTINGS), (await this.loadData()) || {}));
-    this.requestSave = debounce(() => this.saveData(this.settings), 400, true);
+    await this.loadSettings(nodeModules());
+    const save = debounce(() => this.persist(), 400, true);
+    this.requestSave = () => { this.dirty = true; save(); };
+    if (this.needsSave) this.requestSave();
     // documento → variables escritas en su <body>
     this.docs = new Map();
     this.addDoc(this.app.workspace.containerEl.ownerDocument);
@@ -823,9 +953,129 @@ class BentoVaultPlugin extends Plugin {
   }
 
   onunload() {
+    if (this.dirty) this.persist(); // no perder el último cambio al cerrar la bóveda
+    this.unwatchShared?.();
     this.integrations?.unload();
     for (const doc of this.docs.keys()) this.cleanDoc(doc);
     this.docs.clear();
+  }
+
+  /* ---------- Ajustes: propios de la bóveda o compartidos ---------- */
+  async loadSettings(node) {
+    const local = (await this.loadData()) || {};
+    this.node = node;
+    this.settings = combine(local, local);
+    this.needsSave = false;
+    this.connectShared(typeof local.useGlobal !== "boolean");
+  }
+
+  /** ¿Se están usando y guardando los ajustes compartidos? */
+  sharing() {
+    return !!(this.settings.useGlobal && this.store && !this.sharedError);
+  }
+
+  /**
+   * Adopta los ajustes compartidos, o los crea con los de esta bóveda si aún no
+   * existen. La primera vez conserva además los presets que solo tuviera la bóveda.
+   */
+  connectShared(firstTime) {
+    this.unwatchShared?.();
+    this.unwatchShared = null;
+    this.store = null;
+    this.sharedError = "";
+    if (!this.node) return;
+    this.store = new SharedStore(this.node, this.settings.sharedPath);
+    if (!this.settings.useGlobal) return;
+    try {
+      const found = this.store.read(SHARED_FILE);
+      if (found.status === "error") throw new Error("el archivo está dañado");
+      if (found.status === "missing") {
+        this.store.write(SHARED_FILE, sharedPart(this.settings));
+      } else {
+        const shared = sharedPart(combine(found.data, this.settings));
+        this.store.bases.set(SHARED_FILE, clone(shared));
+        const presets = firstTime ? Object.assign({}, this.settings.presets, shared.presets) : shared.presets;
+        this.settings = combine(Object.assign({}, shared, { presets }), this.settings);
+      }
+      this.needsSave = true;
+      this.unwatchShared = this.store.watch(SHARED_FILE, () => this.pullShared());
+    } catch (error) {
+      this.sharedError = `No se pueden usar los ajustes compartidos (${error.message}). Se usan los de esta bóveda sin tocar ${this.store.path(SHARED_FILE)}.`;
+      console.error("BentoVault:", error);
+      new Notice("BentoVault: " + this.sharedError, 12000);
+    }
+  }
+
+  async persist() {
+    this.dirty = false;
+    if (this.sharing()) {
+      try {
+        const mine = sharedPart(this.settings);
+        const written = this.store.write(SHARED_FILE, mine);
+        if (written) {
+          this.store.bases.set(SHARED_FILE, clone(written));
+          this.adopt(mine, written);
+        }
+      } catch (error) {
+        console.error("BentoVault: no se pudieron guardar los ajustes compartidos", error);
+        new Notice("BentoVault: no se pudieron guardar los ajustes compartidos.");
+      }
+    }
+    // Copia en la bóveda: sirve de respaldo y para el móvil.
+    await this.saveData(this.settings);
+  }
+
+  /** Otra bóveda guardó cambios: se aplican aquí sin perder los pendientes. */
+  pullShared() {
+    if (!this.sharing()) return;
+    const found = this.store.read(SHARED_FILE);
+    if (found.status !== "ok") return;
+    const theirs = sharedPart(combine(found.data, this.settings));
+    const base = this.store.bases.get(SHARED_FILE);
+    if (same(theirs, base)) return;
+    const mine = sharedPart(this.settings);
+    const merged = merge3(base, mine, theirs);
+    this.store.bases.set(SHARED_FILE, clone(theirs));
+    this.adopt(mine, merged);
+    if (!same(merged, theirs)) this.requestSave();
+    else this.saveData(this.settings);
+  }
+
+  /** Sustituye en memoria la parte compartida si llegó distinta de la que había. */
+  adopt(mine, next) {
+    if (same(mine, next)) return;
+    this.settings = combine(next, this.settings);
+    this.applyStyles();
+    this.syncModules();
+  }
+
+  async syncModules() {
+    for (const [key, enabled] of Object.entries(this.settings.modules)) {
+      if (!this.integrations) return;
+      if (enabled) await this.integrations.start(key);
+      else if (this.integrations.modules.has(key)) this.integrations.stop(key);
+    }
+  }
+
+  async setUseGlobal(enabled) {
+    if (this.sharing()) await this.persist();
+    this.settings.useGlobal = enabled;
+    this.connectShared(false);
+    await this.integrations?.reload();
+    this.applyStyles();
+    await this.persist();
+  }
+
+  /** Impone a todas las bóvedas los ajustes de esta (los presets se suman). */
+  async publishVault() {
+    if (!this.store || !this.settings.useGlobal) return false;
+    const found = this.store.read(SHARED_FILE);
+    if (found.status === "ok") this.settings.presets = Object.assign({}, combine(found.data, this.settings).presets, this.settings.presets);
+    this.store.write(SHARED_FILE, sharedPart(this.settings), { force: true });
+    await this.integrations?.publish(this.store);
+    if (this.sharedError) this.connectShared(false);
+    await this.persist();
+    return true;
   }
 
   addDoc(doc) {
@@ -865,7 +1115,7 @@ class BentoVaultPlugin extends Plugin {
       body.classList.toggle("bv-table-design", active && s.tableDesign);
       body.classList.toggle("bv-table-full", active && s.tableDesign && s.tableFullWidth);
       for (const id of Object.keys(TABLE_STYLES)) body.classList.toggle("bv-ts-" + id, active && s.tableDesign && s.tableStyle === id);
-      body.classList.toggle("bv-amoled-boxes", active && s.amoledBoxes);
+      body.classList.toggle("bv-amoled-boxes", active && blackBoxes(s));
       for (const id of Object.keys(ACTIVE_LINE_STYLES)) body.classList.toggle("bv-line-" + id, active && s.activeLineStyle === id);
       body.classList.toggle("bv-math-box", active && s.mathBox);
       this.syncFolderStyle(doc, active ? buildFolderCss(s) : "");
@@ -986,10 +1236,10 @@ class BentoVaultPlugin extends Plugin {
     return sanitizeTheme(this.settings);
   }
 
-  /** Datos propios de esta instalación: no viajan en temas ni presets. */
+  /** Datos que no forman parte de un tema: no los cambian presets ni «Restablecer». */
   localData() {
-    const { presets, previewCollapsed, modules, glassImage, folderBoxes } = this.settings;
-    return { presets, previewCollapsed, modules, glassImage, folderBoxes };
+    const { presets, previewCollapsed, modules, glassImage, folderBoxes, useGlobal, sharedPath } = this.settings;
+    return { presets, previewCollapsed, modules, glassImage, folderBoxes, useGlobal, sharedPath };
   }
 
   loadTheme(theme) {
@@ -1436,6 +1686,35 @@ function renderFolderSettings(plugin, container, onRefresh) {
   colorSetting(plugin, container, "folderBorder");
 }
 
+function renderSharedSettings(plugin, container, onRefresh) {
+  const s = plugin.settings;
+  const refresh = () => { if (onRefresh) onRefresh(); };
+  new Setting(container).setName("🌐 Misma configuración en todas las bóvedas").setHeading();
+  if (!plugin.node) {
+    container.createDiv({ cls: "bv-section-desc", text: "Disponible en la versión de escritorio. Aquí los ajustes se guardan en esta bóveda." });
+    return;
+  }
+  new Setting(container)
+    .setName("Compartir entre bóvedas")
+    .setDesc("Aspecto, presets, fondo y ajustes de tablas y código. Los cuadros asignados a carpetas son de cada bóveda.")
+    .addToggle((t) => t.setValue(s.useGlobal).onChange(async (v) => { await plugin.setUseGlobal(v); refresh(); }));
+  if (!s.useGlobal) {
+    container.createDiv({ cls: "bv-section-desc", text: "Esta bóveda usa su propia configuración. Al volver a compartir, adopta la común." });
+    return;
+  }
+  container.createDiv({ cls: "bv-section-desc" + (plugin.sharedError ? " bv-inline-note" : ""), text: plugin.sharedError || "Se guarda en " + plugin.store.dir });
+  new Setting(container)
+    .setName("Usar los de esta bóveda en todas")
+    .setDesc("Reemplaza la configuración común con la que ves aquí. Los presets se suman.")
+    .addButton((b) => b.setButtonText("Aplicar a todas").onClick(() =>
+      new ConfirmModal(plugin.app, "Aplicar a todas las bóvedas", "La configuración común se reemplazará por la de esta bóveda.", async () => {
+        await plugin.publishVault();
+        new Notice("BentoVault: configuración aplicada a todas las bóvedas.");
+        refresh();
+      }).open()
+    ));
+}
+
 function renderSwatches(plugin, container, onApply) {
   const grid = container.createDiv({ cls: "bv-swatches" });
   for (const p of PALETTES) {
@@ -1454,12 +1733,24 @@ function renderSwatches(plugin, container, onApply) {
   return grid;
 }
 
+/** Fórmula de muestra. MathJax se carga bajo demanda: sin esperarlo, Obsidian lanza un error. */
+function renderMathSample(el) {
+  el.setText("E = mc²");
+  if (!obsidian.loadMathJax || !obsidian.renderMath) return;
+  obsidian.loadMathJax().then(() => {
+    const formula = obsidian.renderMath("E = mc^2 \\qquad \\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}", true);
+    el.empty();
+    el.appendChild(formula);
+    return obsidian.finishRenderMath?.();
+  }).catch((error) => console.warn("BentoVault: sin vista previa de fórmulas", error));
+}
+
 function renderPreview(container) {
   const pv = container.createDiv({ cls: "bv-preview markdown-rendered" });
   const bar = pv.createDiv({ cls: "bv-preview-windowbar" });
   bar.createSpan({ cls: "bv-preview-tab is-active", text: "Arquitectura Bento" });
   bar.createSpan({ cls: "bv-preview-tab", text: "Calibración cristal" });
-  bar.createSpan({ cls: "bv-preview-pill", text: "v1.5" });
+  bar.createSpan({ cls: "bv-preview-pill", text: "En vivo" });
   for (let i = 1; i <= 6; i++) pv.createEl("h" + i, { text: `Título H${i}` });
   const p = pv.createEl("p");
   p.appendText("Texto normal con un ");
@@ -1499,10 +1790,7 @@ function renderPreview(container) {
   }
 
   const math = pv.createDiv({ cls: "math math-block", attr: { "data-bv-sample": "boxes" } });
-  if (obsidian.renderMath) {
-    math.appendChild(obsidian.renderMath("E = mc^2 \\qquad \\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}", true));
-    obsidian.finishRenderMath?.();
-  } else math.setText("E = mc²");
+  renderMathSample(math);
 
   const tree = pv.createDiv({ cls: "bv-preview-folders", attr: { "data-bv-sample": "folders" } });
   const box = tree.createDiv({ cls: "bv-preview-folder" });
@@ -1591,7 +1879,7 @@ class QuickPanelModal extends Modal {
   }
   onOpen() {
     this.modalEl.addClass("bv-quick-modal");
-    this.titleEl.setText("BentoVault 1.5 · Estudio de calibración");
+    this.titleEl.setText(`BentoVault ${this.plugin.manifest?.version || ""} · Estudio de calibración`);
     this.render();
   }
   onClose() {
@@ -1611,7 +1899,7 @@ class QuickPanelModal extends Modal {
       ["tables", "📊 Tablas"],
       ["folders", "📁 Carpetas"],
       ["bento", "🧱 Bento"],
-      ["presets", "💾 Presets"],
+      ["presets", "💾 Presets y bóvedas"],
     ];
     const tabBar = this.contentEl.createDiv({ cls: "bv-tabs" });
     for (const [id, label] of tabs) {
@@ -1675,6 +1963,7 @@ class QuickPanelModal extends Modal {
       sliderSetting(pl, ctl, "Grosor de marco de imágenes", "", () => s.imageBorderWidth, (v) => (s.imageBorderWidth = v), 0, 4, 0.5, (v) => v + " px");
       sliderSetting(pl, ctl, "Brillo de tarjetas", "", () => s.glow, (v) => (s.glow = v), 0, 1, 0.05, (v) => Math.round(v * 100) + "%");
     } else if (this.activeTab === "presets") {
+      renderSharedSettings(pl, ctl, () => this.render());
       new Setting(ctl).setName("💾 Presets guardados").setHeading();
       const names = Object.keys(s.presets);
       if (names.length) {
@@ -1700,7 +1989,7 @@ class QuickPanelModal extends Modal {
     full.addEventListener("click", () => { this.close(); pl.openSettings(); });
     const rst = btns.createEl("button", { cls: "mod-warning", text: "Restablecer todo" });
     rst.addEventListener("click", () =>
-      new ConfirmModal(this.app, "Restablecer BentoVault", "Se volverá a los valores por defecto. Los presets guardados se conservan.", () => {
+      new ConfirmModal(this.app, "Restablecer BentoVault", "Se volverá a los valores por defecto" + (pl.sharing() ? " en todas las bóvedas que comparten configuración." : ".") + " Los presets guardados se conservan.", () => {
         pl.resetAll();
         this.render();
       }).open()
@@ -1759,6 +2048,7 @@ class BentoVaultSettingTab extends PluginSettingTab {
     });
     renderPreview(pw);
 
+    renderSharedSettings(pl, el, () => this.refresh());
     pl.integrations.render(el, () => this.refresh());
     renderTableSettings(pl, el, () => this.refresh());
     renderBoxSettings(pl, el, () => this.refresh());
@@ -1930,7 +2220,7 @@ class BentoVaultSettingTab extends PluginSettingTab {
       .setDesc("Vuelve a los valores por defecto (paleta Tidepool + AMOLED). Los presets guardados se conservan.")
       .addButton((b) =>
         b.setButtonText("Restablecer").setWarning().onClick(() =>
-          new ConfirmModal(this.app, "Restablecer BentoVault", "¿Volver a los valores por defecto?", () => {
+          new ConfirmModal(this.app, "Restablecer BentoVault", pl.sharing() ? "¿Volver a los valores por defecto en todas las bóvedas que comparten configuración?" : "¿Volver a los valores por defecto?", () => {
             pl.resetAll();
             this.refresh();
           }).open()
@@ -1941,4 +2231,4 @@ class BentoVaultSettingTab extends PluginSettingTab {
 
 module.exports = BentoVaultPlugin;
 // Exportado para pruebas fuera de Obsidian (no afecta al plugin).
-module.exports._internals = { buildVars, buildFolderCss, TABLE_STYLES, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, GLASS_PRESETS, GLASS_CALIBRATION_PROFILES, makeColors, normHex };
+module.exports._internals = { buildVars, merge3, SharedStore, combine, sharedPart, buildFolderCss, TABLE_STYLES, writeVars, scopeMatches, sanitizeSettings, sanitizeTheme, PALETTES, DEFAULT_SETTINGS, GLASS_PRESETS, GLASS_CALIBRATION_PROFILES, makeColors, normHex };

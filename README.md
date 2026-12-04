@@ -1,6 +1,6 @@
 # BentoVault
 
-Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español. La **v1.5.0** añade cuadros de texto AMOLED, 7 estilos de tabla, cuadro para fórmulas `$$` y cuadros de carpeta en el explorador, y alinea paneles, pestañas y selector de bóveda. Incluye un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
+Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en español. La **v1.6.0** comparte la configuración entre bóvedas. La v1.5.0 añadió cuadros de texto AMOLED, 7 estilos de tabla, cuadro para fórmulas `$$` y cuadros de carpeta en el explorador, y alinea paneles, pestañas y selector de bóveda. Incluye un **Estudio de calibración con pestañas**, una interfaz minimalista moderna aún más refinada, bloques de código e imágenes insertadas con esquinas redondeadas y marco rojo configurable, y un modo transparente / cristal altamente calibrable (con wallpaper interno o transparencia nativa de ventana).
 
 ## Vista previa de la interfaz
 
@@ -11,6 +11,22 @@ Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en e
 | Estudio de calibración con pestañas y perfiles | Paleta de comandos estilo Raycast |
 | --- | --- |
 | ![Estudio de calibración BentoVault 1.4](docs/screenshots/bentovault-calibrator.png) | ![Paleta de comandos moderna en BentoVault 1.4](docs/screenshots/bentovault-palette.png) |
+
+## 🌐 Misma configuración en todas las bóvedas · 1.6.0
+
+En escritorio, BentoVault usa **una sola configuración para todas las bóvedas**: lo que cambias en una se aplica en las demás, también si están abiertas a la vez.
+
+| Se comparte | Queda en cada bóveda |
+| --- | --- |
+| Aspecto completo, presets, imagen de fondo, interruptores de los módulos y ajustes de tablas y código | Carpetas con cuadro asignado (sus rutas son distintas), plegados y pestañas de código por nota, `customSVG/` y `customPrismLanguages.json` |
+
+- Se guarda en `~/.config/bentovault/`. La primera bóveda que arranca crea la configuración común y las demás la adoptan (conservando los presets que solo tuvieran).
+- En **Presets y bóvedas** (o en Ajustes completos) puedes **dejar de compartir** en una bóveda o **aplicar a todas** la configuración de la que tienes abierta.
+- El aspecto se actualiza en vivo; los ajustes internos de tablas y código cambiados en otra bóveda se leen al reabrirla.
+- «Restablecer todo» afecta a todas las bóvedas que comparten.
+- Otra carpeta común: clave `sharedPath` en el `data.json` del plugin. En móvil cada bóveda usa sus propios ajustes.
+
+También se corrige: la pestaña de **Ajustes completos** se quedaba a medias si MathJax aún no estaba cargado (error de la 1.5.0), los cuadros AMOLED ya no se pintan de negro con paletas claras y el último cambio se guarda aunque cierres la bóveda enseguida.
 
 ## Novedades 1.5.0
 
@@ -25,7 +41,7 @@ Personaliza la estética de Obsidian desde un solo sitio. La interfaz está en e
 - **Alineación:** cinta, paneles, selector de bóveda, barra de estado, botones laterales y botones de ventana comparten márgenes.
 
 ## Cómo abrirlo
-- **Panel rápido (Estudio de calibración):** el icono de paleta 🎨 de la cinta izquierda, o `Ctrl+P` → «BentoVault: Abrir panel rápido», organizado en 8 pestañas (`Cristal`, `Interfaz`, `Colores`, `Cuadros`, `Tablas`, `Carpetas`, `Bento` y `Presets`) con vista previa en vivo.
+- **Panel rápido (Estudio de calibración):** el icono de paleta 🎨 de la cinta izquierda, o `Ctrl+P` → «BentoVault: Abrir panel rápido», organizado en 8 pestañas (`Cristal`, `Interfaz`, `Colores`, `Cuadros`, `Tablas`, `Carpetas`, `Bento` y `Presets y bóvedas`) con vista previa en vivo.
 - **Ajustes completos:** Ajustes → Complementos de la comunidad → **BentoVault**, o `Ctrl+P` → «BentoVault: Abrir ajustes completos».
 - Otros comandos: «Alternar modo AMOLED», «Activar/desactivar estilos», «Alternar modo cristal» y «Aplicar la siguiente paleta». Puedes asignarles atajos en Ajustes → Atajos de teclado.
 
@@ -80,7 +96,7 @@ El plugin escribe variables CSS de Obsidian (`--background-primary`, `--interact
 Los campos de fuente vacíos respetan las fuentes que tengas configuradas en Apariencia.
 
 ## Datos y privacidad
-- Los ajustes se guardan en `data.json` y los presets exportados en la carpeta `presets/` del plugin.
+- En escritorio los ajustes comunes se guardan en `~/.config/bentovault/` con una copia en el `data.json` de cada bóveda; los presets exportados, en la carpeta `presets/` del plugin.
 - Al exportar un preset, el JSON también se copia al portapapeles.
 
 ## Instalación manual

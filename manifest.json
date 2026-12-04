@@ -1,7 +1,7 @@
 {
   "id": "bentovault",
   "name": "BentoVault",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "minAppVersion": "1.4.0",
   "description": "Modern minimalist Obsidian interface with calibratable glass/transparent mode, rounded red-framed codeblocks and images, floating dock ribbon/explorer/tabs, bento cards, Advanced Tables and Codeblock Customizer. Spanish main interface.",
   "author": "Daniel, con Claude y ChatGPT",

@@ -22,7 +22,22 @@ class BentoIntegrations {
     return `${this.owner.manifest.dir}/${file}`;
   }
 
+  /** Ajustes compartidos entre bóvedas si están activos; copia local siempre. */
   async readSettings(spec) {
+    const local = await this.readVaultSettings(spec);
+    if (!this.owner.sharing?.()) return local;
+    const { store } = this.owner;
+    const found = store.read(spec.file);
+    if (found.status === "ok") {
+      store.bases.set(spec.file, JSON.parse(JSON.stringify(found.data)));
+      await this.writeVaultSettings(spec, found.data);
+      return found.data;
+    }
+    if (found.status === "missing" && local) store.write(spec.file, local);
+    return local;
+  }
+
+  async readVaultSettings(spec) {
     const adapter = this.owner.app.vault.adapter;
     const own = this.path(spec.file);
     const original = `${this.owner.app.vault.configDir}/plugins/${spec.id}/data.json`;
@@ -31,7 +46,16 @@ class BentoIntegrations {
     return path ? JSON.parse(await adapter.read(path)) : null;
   }
 
-  writeSettings(spec, data) {
+  async writeSettings(spec, data) {
+    let result = data;
+    if (this.owner.sharing?.()) {
+      // La fusión conserva lo que otra bóveda cambió y este módulo no tocó.
+      result = this.owner.store.write(spec.file, data) || data;
+    }
+    await this.writeVaultSettings(spec, result);
+  }
+
+  writeVaultSettings(spec, data) {
     const path = this.path(spec.file);
     const text = JSON.stringify(data, null, 2);
     const pending = (this.writes.get(path) || Promise.resolve()).catch(() => {}).then(() =>
@@ -39,6 +63,22 @@ class BentoIntegrations {
     );
     this.writes.set(path, pending);
     return pending;
+  }
+
+  /** Copia a la carpeta compartida los ajustes de módulos de esta bóveda. */
+  async publish(store) {
+    await Promise.all([...this.writes.values()]);
+    for (const spec of Object.values(MODULES)) {
+      const data = await this.readVaultSettings(spec);
+      if (data) store.write(spec.file, data, { force: true });
+    }
+  }
+
+  /** Reinicia los módulos activos para que lean sus ajustes de nuevo. */
+  async reload() {
+    await Promise.all([...this.writes.values()]);
+    for (const key of Array.from(this.modules.keys()).reverse()) this.stop(key);
+    await this.load();
   }
 
   async migrateCodeAssets() {

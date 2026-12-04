@@ -24,6 +24,9 @@ BentoVault/
 └── LICENSE              GPL-3.0
 ```
 
+## Configuración compartida
+`~/.config/bentovault/` (o `sharedPath` del `data.json`). Para pruebas, apunta siempre `sharedPath` a una carpeta temporal.
+
 ## Cómo probar en Obsidian sin ventana
 Lanzar el binario del Flatpak con `flatpak run --nosocket=wayland --nosocket=fallback-x11 --nofilesystem=home --filesystem=<temporal> --command=zypak-wrapper md.obsidian.Obsidian /app/obsidian --ozone-platform=headless --user-data-dir=<temporal>/profile --remote-debugging-port=9333 --remote-allow-origins=*`, con un `obsidian.json` en ese perfil que apunte a una bóveda temporal `obsidian-integration-test`. Se controla por DevTools (`Runtime.evaluate`, `Page.captureScreenshot`).
 

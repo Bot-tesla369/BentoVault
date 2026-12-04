@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const Base = class {};
-const sandbox = { module:{exports:{}}, require:()=>({Plugin:Base,PluginSettingTab:Base,Modal:Base}),console };
+const sandbox = { module:{exports:{}}, require:()=>({Plugin:Base,PluginSettingTab:Base,Modal:Base,Notice:Base}),console,setTimeout,clearTimeout };
 // Los módulos externos permanecen en fábricas perezosas y no se ejecutan en estas pruebas.
 vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../main.js'),'utf8'),sandbox);
 const Plugin = sandbox.module.exports;
@@ -314,4 +314,116 @@ test('1.5: las clases nuevas se aplican y se retiran', () => {
  assert.equal(w.classes.has('bv-ts-column'), false);
  plugin.onunload();
  assert.deepEqual([...w.classes].filter(c => c.startsWith('bv-') && !c.startsWith('bv-bento')), []);
+});
+
+const os = require('node:os');
+const { merge3, SharedStore } = Plugin._internals;
+// Sin observadores de archivos: dejarían el proceso abierto; las pruebas llaman a pullShared.
+SharedStore.prototype.watch = () => () => {};
+const tmpDir = () => fs.mkdtempSync(path.join(os.tmpdir(), 'bv-shared-'));
+const plain = (v) => JSON.parse(JSON.stringify(v));
+async function vault(dir, data) {
+ const plugin = new Plugin();
+ plugin.stored = plain(Object.assign({ sharedPath: dir }, data));
+ plugin.loadData = async () => plugin.stored;
+ plugin.saveData = async (d) => { plugin.stored = plain(d); };
+ plugin.docs = new Map();
+ plugin.register = () => {};
+ plugin.requestSave = () => { plugin.dirty = true; };
+ await plugin.loadSettings({ fs, path, os });
+ return plugin;
+}
+
+test('1.6: la fusión conserva cambios distintos de dos bóvedas y respeta borrados', () => {
+ const base = { a: 1, c: { x: 1, y: 1 }, presets: { P: {}, Q: {} } };
+ const mine = { a: 2, c: { x: 1, y: 1 }, presets: { Q: {} } };
+ const theirs = { a: 1, c: { x: 1, y: 9 }, presets: { P: {}, Q: {} } };
+ assert.deepEqual(plain(merge3(base, mine, theirs)), { a: 2, c: { x: 1, y: 9 }, presets: { Q: {} } });
+});
+
+test('1.6: la primera bóveda crea la configuración común y las demás la adoptan', async () => {
+ const dir = tmpDir();
+ const a = await vault(dir, { fontText: 'Inter', folderBoxes: { Solo: '' }, presets: { A: {} } });
+ await a.persist();
+ const b = await vault(dir, { fontText: 'Otra', folderBoxes: { Propia: '#00ff00' }, presets: { B: {} } });
+ assert.equal(b.settings.fontText, 'Inter');
+ assert.deepEqual(Object.keys(b.settings.folderBoxes), ['Propia']);
+ assert.deepEqual(Object.keys(b.settings.presets).sort(), ['A', 'B']);
+ await b.persist();
+ const saved = JSON.parse(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'));
+ for (const k of ['folderBoxes', 'previewCollapsed', 'useGlobal', 'sharedPath']) assert.equal(k in saved, false, k);
+ assert.equal(b.stored.fontText, 'Inter', 'la bóveda guarda una copia');
+
+ // Cambios distintos a la vez: ninguno se pierde.
+ a.settings.tableStyle = 'uniform';
+ b.settings.panelRadius = 22;
+ await a.persist();
+ await b.persist();
+ assert.equal(b.settings.tableStyle, 'uniform');
+ a.pullShared();
+ assert.equal(a.settings.panelRadius, 22);
+ assert.deepEqual(Object.keys(a.settings.folderBoxes), ['Solo']);
+ fs.rmSync(dir, { recursive: true });
+});
+
+test('1.6: se puede salir de lo común, imponer una bóveda y no se pisa un archivo dañado', async () => {
+ const dir = tmpDir();
+ const a = await vault(dir, { fontText: 'Inter' });
+ const b = await vault(dir, {});
+ await b.setUseGlobal(false);
+ b.settings.fontText = 'Propia';
+ await b.persist();
+ assert.equal(new SharedStore({ fs, path, os }, dir).read('settings.json').data.fontText, 'Inter');
+ await b.setUseGlobal(true);
+ assert.equal(b.settings.fontText, 'Inter');
+ b.settings.fontText = 'Impuesta';
+ await b.publishVault();
+ a.pullShared();
+ assert.equal(a.settings.fontText, 'Impuesta');
+
+ fs.writeFileSync(path.join(dir, 'settings.json'), '{ roto');
+ const c = await vault(dir, { fontText: 'Local' });
+ assert.ok(c.sharedError);
+ assert.equal(c.settings.fontText, 'Local');
+ await c.persist();
+ assert.equal(fs.readFileSync(path.join(dir, 'settings.json'), 'utf8'), '{ roto');
+ fs.rmSync(dir, { recursive: true });
+});
+
+test('1.6: los ajustes de tablas y código también se comparten sin pisarse', async () => {
+ const dir = tmpDir();
+ const store = new SharedStore({ fs, path, os }, dir);
+ const other = new SharedStore({ fs, path, os }, dir);
+ store.write('m.json', { a: 1, b: 1 });
+ other.bases.set('m.json', { a: 1, b: 1 });
+ other.write('m.json', { a: 1, b: 2 });
+ store.write('m.json', { a: 3, b: 1 });
+ store.write('m.json', { a: 4, b: 1 });
+ assert.deepEqual(plain(store.read('m.json').data), { a: 4, b: 2 });
+ fs.rmSync(dir, { recursive: true });
+});
+
+test('1.6: con paleta clara los cuadros no se pintan de negro', () => {
+ const paper = Plugin._internals.PALETTES.find((p) => p.id === 'papel');
+ const v = buildVars(sanitizeSettings({ colors: paper.colors, amoled: false }));
+ assert.notEqual(v['--bv-box-bg'], '#000000');
+ assert.notEqual(v['--code-background'], '#000000');
+});
+
+test('1.6: un cambio aún sin guardar sobrevive a la llegada de otro desde otra bóveda', async () => {
+ const dir = tmpDir();
+ const a = await vault(dir, {});
+ await a.persist();
+ const b = await vault(dir, {});
+ b.settings.panelRadius = 22; // pendiente de guardar
+ a.settings.tableStyle = 'grid';
+ await a.persist();
+ b.pullShared();
+ await b.persist();
+ a.pullShared();
+ for (const p of [a, b]) {
+  assert.equal(p.settings.panelRadius, 22);
+  assert.equal(p.settings.tableStyle, 'grid');
+ }
+ fs.rmSync(dir, { recursive: true });
 });

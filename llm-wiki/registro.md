@@ -2,6 +2,14 @@
 
 Formato: versión · fecha · estado; qué cambió, archivos y verificación. Lo más nuevo arriba.
 
+## 1.6.0 · 2026-12-04
+- Configuración global: `SharedStore` (`~/.config/bentovault/{settings,advanced-tables.settings,codeblock-customizer.settings}.json`), escritura atómica, fusión a tres bandas (`merge3`) y observador de carpeta. Locales: `folderBoxes`, `previewCollapsed`, `useGlobal`, `sharedPath`. Un archivo dañado no se sobrescribe.
+- Corregido error de 1.5.0: `renderMath` sin `loadMathJax` rompía la pestaña de ajustes completos.
+- Cuadros negros solo con fondo oscuro; guardado pendiente al descargar; título del estudio toma la versión del manifiesto.
+- Verificado: build, `npm test` (25/25), `npm run check`; Obsidian 1.15.1 sin ventana con dos bóvedas temporales a la vez (sincronía, cambios simultáneos, módulos), ajustes completos tras arranque limpio, paleta clara, alineación con separación 0/8/16 en claro y oscuro, smokes de apariencia e integración.
+- La carpeta común se sembró con los ajustes de la bóveda principal.
+- Pendiente: mirarlo en las bóvedas reales tras recargar; no probado en móvil. Los ajustes de módulos cambiados en otra bóveda abierta se aplican al reabrirla.
+
 ## 1.5.0 · 2026-12-04
 - Cuadros de texto AMOLED (`amoledBoxes`, activo por defecto) y estilo de la línea en edición (`activeLineStyle`); el gris que se veía era el resaltado de línea activa de Codeblock Customizer.
 - Tablas: `tableStyle` (7 estilos + clases por nota `bv-tabla-*`) y `tableFullWidth`; `tableStripes` se migra a `striped`/`header`.
